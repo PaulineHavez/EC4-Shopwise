@@ -1,9 +1,11 @@
 package com.shopwise.app.dto.request;
 
-import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.List;
 
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Positive;
 
 public class CreateCommandRequest {
 
@@ -13,8 +15,8 @@ public class CreateCommandRequest {
 	@NotNull
 	private Long merchantId;
 
-	@NotNull @Positive
-	private BigDecimal total;
+	@NotEmpty @Valid
+	private List<CreateCommandLineItem> lines = new ArrayList<>();
 
 	public CreateCommandRequest() {
 	}
@@ -35,12 +37,12 @@ public class CreateCommandRequest {
 		this.merchantId = merchantId;
 	}
 
-	public BigDecimal getTotal() {
-		return total;
+	public List<CreateCommandLineItem> getLines() {
+		return lines;
 	}
 
-	public void setTotal(BigDecimal total) {
-		this.total = total;
+	public void setLines(List<CreateCommandLineItem> lines) {
+		this.lines = lines;
 	}
 
 }

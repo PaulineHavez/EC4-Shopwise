@@ -4,11 +4,11 @@ VALUES ('Alice', 'Dupont', 'alice@example.com', '0600000000',
         '$2a$10$...',   -- mot de passe haché (BCrypt), jamais en clair
         'MERCHANT', 0, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP);
 
--- 2. Le marchand, lié à cet utilisateur
+-- 2. The merchant, related to the user
 INSERT INTO MERCHANTS (headquarters_address, siret_number, user_id)
 VALUES ('12 rue de Paris', '12345678900012', 1);
 
--- 3. Les produits, liés au marchand
+-- 3. Products, related to the merchan
 INSERT INTO PRODUCTS (name, description, price, merchant_id, created_at, updated_at) VALUES
                                                                                          ('iPhone 15',          'Latest Apple smartphone', 999.99,  1, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
                                                                                          ('Samsung Galaxy S24', 'Latest Samsung smartphone', 899.99, 1, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),

@@ -6,18 +6,12 @@ import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.MappingTarget;
 
-import com.shopwise.app.dto.request.CreateCommandRequest;
 import com.shopwise.app.dto.request.UpdateCommandRequest;
 import com.shopwise.app.dto.response.CommandResponse;
 import com.shopwise.app.entity.Command;
 
-@Mapper(componentModel = "spring")
+@Mapper(componentModel = "spring", uses = CommandLineMapper.class)
 public interface CommandMapper {
-
-    @Mapping(target = "user", ignore = true)
-    @Mapping(target = "merchant", ignore = true)
-    @Mapping(target = "lines", ignore = true)
-    Command toEntity(CreateCommandRequest dto);
 
     void updateEntity(UpdateCommandRequest dto, @MappingTarget Command entity);
 

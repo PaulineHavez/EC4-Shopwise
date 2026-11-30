@@ -2,6 +2,8 @@ package com.shopwise.app.dto.response;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 public class CommandResponse {
 
@@ -10,8 +12,17 @@ public class CommandResponse {
 	private BigDecimal total;
 	private Long userId;
 	private Long merchantId;
+	private List<CommandLineResponse> lines = new ArrayList<>();
 
 	public CommandResponse() {
+	}
+
+	public List<CommandLineResponse> getLines() {
+		return lines;
+	}
+
+	public void setLines(List<CommandLineResponse> lines) {
+		this.lines = lines;
 	}
 
 	public Long getId() {
