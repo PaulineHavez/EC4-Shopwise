@@ -33,9 +33,6 @@ public class Command {
     @OneToMany(mappedBy = "command", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<CommandLine> lines = new ArrayList<>();
 
-    @OneToMany(mappedBy = "command")
-    private List<Transaction> transactions = new ArrayList<>();
-
     public Command() {
     }
 

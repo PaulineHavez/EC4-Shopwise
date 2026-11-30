@@ -1,8 +1,6 @@
 package com.shopwise.app.entity;
 
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.List;
 
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Email;
@@ -52,9 +50,6 @@ public class User {
 
     @OneToOne(mappedBy = "user", fetch = FetchType.LAZY)
     private Merchant merchant;
-
-    @OneToMany(mappedBy = "user")
-    private List<Transaction> transactions = new ArrayList<>();
 
     public User() {
     }
