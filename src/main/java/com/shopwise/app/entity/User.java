@@ -73,7 +73,7 @@ public class User {
         this.updatedAt = updatedAt;
     }
 
-    public Long geId() {
+    public Long getId() {
         return id;
     }
 

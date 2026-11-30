@@ -13,7 +13,7 @@ public class Merchant {
     private Long id;
 
     @Column(nullable = false, length = 300)
-    private String headquarters_adress;
+    private String headquarters_address;
 
     @Column(length = 100, unique = true)
     private String siret_number;
@@ -35,17 +35,41 @@ public class Merchant {
 
     public Merchant() {	}
 
-    public Merchant(Long id, String siret_number, String headquarters_adress, User user ) {
+    public Merchant(Long id, String siret_number, String headquarters_address, User user ) {
         super();
         this.id = id;
         this.siret_number = siret_number;
-        this.headquarters_adress = headquarters_adress;
+        this.headquarters_address = headquarters_address;
+        this.user = user;
+    }
+
+    public String getHeadquartersAddress() {
+        return headquarters_address;
+    }
+
+    public void setHeadquartersAddress(String headquarters_address) {
+        this.headquarters_address = headquarters_address;
+    }
+
+    public String getSiretNumber() {
+        return siret_number;
+    }
+
+    public void setSiretNumber(String siret_number) {
+        this.siret_number = siret_number;
+    }
+
+    public User getUser() {
+        return user;
+    }
+
+    public void setUser(User user) {
         this.user = user;
     }
 
     @Override
     public String toString() {
-        return "Product [id=" + id + ", siret number=" + siret_number + ", headquarters adress=" + headquarters_adress +", user=" + user +"]";
+        return "Product [id=" + id + ", siret number=" + siret_number + ", headquarters address=" + headquarters_address +", user=" + user +"]";
     }
 
 }

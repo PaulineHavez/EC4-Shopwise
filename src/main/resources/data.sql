@@ -5,7 +5,7 @@ VALUES ('Alice', 'Dupont', 'alice@example.com', '0600000000',
         'MERCHANT', 0, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP);
 
 -- 2. Le marchand, lié à cet utilisateur
-INSERT INTO MERCHANTS (headquarters_adress, siret_number, user_id)
+INSERT INTO MERCHANTS (headquarters_address, siret_number, user_id)
 VALUES ('12 rue de Paris', '12345678900012', 1);
 
 -- 3. Les produits, liés au marchand

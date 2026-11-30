@@ -1,0 +1,76 @@
+package com.shopwise.app.service;
+
+import java.util.List;
+
+import org.springframework.stereotype.Service;
+
+import com.shopwise.app.dto.request.CreateStockRequest;
+import com.shopwise.app.dto.request.UpdateStockRequest;
+import com.shopwise.app.dto.response.StockResponse;
+import com.shopwise.app.entity.Product;
+import com.shopwise.app.entity.Stock;
+import com.shopwise.app.exception.NotFoundException;
+import com.shopwise.app.mapper.StockMapper;
+import com.shopwise.app.repository.ProductRepository;
+import com.shopwise.app.repository.StockRepository;
+
+import jakarta.transaction.Transactional;
+
+@Service
+@Transactional
+public class StockServiceImpl implements StockService {
+
+    private final StockRepository stockRepository;
+    private final ProductRepository productRepository;
+    private final StockMapper stockMapper;
+
+    public StockServiceImpl(StockRepository stockRepository, ProductRepository productRepository,
+            StockMapper stockMapper) {
+        this.stockRepository = stockRepository;
+        this.productRepository = productRepository;
+        this.stockMapper = stockMapper;
+    }
+
+    @Override
+    public StockResponse create(CreateStockRequest request) {
+        Product product = productRepository.findById(request.getProductId())
+                .orElseThrow(() -> new NotFoundException("Product not found"));
+
+        Stock stock = stockMapper.toEntity(request);
+        stock.setProduct(product);
+
+        Stock saved = stockRepository.save(stock);
+        return stockMapper.toResponse(saved);
+    }
+
+    @Override
+    public StockResponse getById(Long id) {
+        Stock stock = stockRepository.findById(id)
+                .orElseThrow(() -> new NotFoundException("Stock not found"));
+        return stockMapper.toResponse(stock);
+    }
+
+    @Override
+    public List<StockResponse> getAll() {
+        List<Stock> stocks = stockRepository.findAll();
+        return stockMapper.toResponseList(stocks);
+    }
+
+    @Override
+    public StockResponse update(Long id, UpdateStockRequest request) {
+        Stock stock = stockRepository.findById(id)
+                .orElseThrow(() -> new NotFoundException("Stock not found"));
+        stockMapper.updateEntity(request, stock);
+        Stock updated = stockRepository.save(stock);
+        return stockMapper.toResponse(updated);
+    }
+
+    @Override
+    public void delete(Long id) {
+        if (!stockRepository.existsById(id)) {
+            throw new NotFoundException("Stock not found");
+        }
+        stockRepository.deleteById(id);
+    }
+
+}
