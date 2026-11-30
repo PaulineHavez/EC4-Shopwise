@@ -41,6 +41,9 @@ public class ProductServiceImpl implements ProductService {
 
         Product product = productMapper.toEntity(request);
         product.setMerchant(merchant);
+        if (product.getStatus() == null) {
+            product.setStatus(Product.Status.DISPONIBLE);
+        }
         Product saved = productRepository.save(product);
         return productMapper.toResponse(saved);
     }
@@ -73,4 +76,4 @@ public class ProductServiceImpl implements ProductService {
         productRepository.deleteById(id);
     }
 	
-}
+}

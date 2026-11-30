@@ -3,12 +3,15 @@ package com.shopwise.app.dto.response;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
+import com.shopwise.app.entity.Product;
+
 public class ProductResponse {
 
 	private Long id;
 	private String name;
 	private String description;
 	private BigDecimal price;
+	private Product.Status status;
 	private LocalDateTime createdAt;
 	private LocalDateTime updatedAt;
 	private Long merchantId;
@@ -54,6 +57,14 @@ public class ProductResponse {
 	
 	public void setPrice(BigDecimal price) {
 		this.price = price;
+	}
+
+	public Product.Status getStatus() {
+		return status;
+	}
+
+	public void setStatus(Product.Status status) {
+		this.status = status;
 	}
 
 	public LocalDateTime getCreatedAt() {

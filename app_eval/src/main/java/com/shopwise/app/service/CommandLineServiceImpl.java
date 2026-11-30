@@ -2,7 +2,9 @@ package com.shopwise.app.service;
 
 import java.util.List;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 import com.shopwise.app.dto.request.CreateCommandLineRequest;
 import com.shopwise.app.dto.request.UpdateCommandLineRequest;
@@ -41,6 +43,10 @@ public class CommandLineServiceImpl implements CommandLineService {
                 .orElseThrow(() -> new NotFoundException("Command not found"));
         Product product = productRepository.findById(request.getProductId())
                 .orElseThrow(() -> new NotFoundException("Product not found"));
+        if (product.getStatus() == Product.Status.INDISPONIBLE) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "Product " + product.getId() + " is unavailable and cannot be sold");
+        }
 
         CommandLine commandLine = commandLineMapper.toEntity(request);
         commandLine.setCommand(command);

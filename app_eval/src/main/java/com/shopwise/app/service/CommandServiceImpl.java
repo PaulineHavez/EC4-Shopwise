@@ -69,6 +69,12 @@ public class CommandServiceImpl implements CommandService {
                         "Product " + product.getId() + " does not belong to this merchant");
             }
 
+            // An unavailable product cannot be sold
+            if (product.getStatus() == Product.Status.INDISPONIBLE) {
+                throw new ResponseStatusException(HttpStatus.CONFLICT,
+                        "Product " + product.getId() + " is unavailable and cannot be sold");
+            }
+
             CommandLine line = new CommandLine();
             line.setProduct(product);
             line.setQuantity(item.getQuantity());

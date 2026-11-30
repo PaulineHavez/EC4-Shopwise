@@ -2,6 +2,8 @@ package com.shopwise.app.dto.request;
 
 import java.math.BigDecimal;
 
+import com.shopwise.app.entity.Product;
+
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
@@ -18,6 +20,9 @@ public class UpdateProductRequest {
 	@NotNull
 	@Positive
 	private BigDecimal price;
+
+	/** Optional: the current status is kept when omitted. */
+	private Product.Status status;
 
 	public UpdateProductRequest() {
 	}
@@ -46,4 +51,11 @@ public class UpdateProductRequest {
 		this.price = price;
 	}
 
+	public Product.Status getStatus() {
+		return status;
+	}
+
+	public void setStatus(Product.Status status) {
+		this.status = status;
+	}
 }

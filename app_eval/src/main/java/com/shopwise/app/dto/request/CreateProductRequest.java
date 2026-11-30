@@ -2,6 +2,8 @@ package com.shopwise.app.dto.request;
 
 import java.math.BigDecimal;
 
+import com.shopwise.app.entity.Product;
+
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
@@ -19,6 +21,9 @@ public class CreateProductRequest {
 	@NotNull(message = "Price is required")
 	@Positive(message = "Price must be greater than 0")
 	private BigDecimal price;
+
+	/** Optional: defaults to DISPONIBLE when omitted. */
+	private Product.Status status;
 
 	public CreateProductRequest() {
 	}
@@ -45,5 +50,13 @@ public class CreateProductRequest {
 
 	public void setPrice(BigDecimal price) {
 		this.price = price;
+	}
+
+	public Product.Status getStatus() {
+		return status;
+	}
+
+	public void setStatus(Product.Status status) {
+		this.status = status;
 	}
 }

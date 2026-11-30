@@ -8,12 +8,12 @@ VALUES ('Alice', 'Dupont', 'alice@example.com', '0600000000',
 INSERT INTO MERCHANTS (headquarters_address, siret_number, user_id)
 VALUES ('12 rue de Paris', '12345678900012', 1);
 
--- 3. Products, related to the merchan
-INSERT INTO PRODUCTS (name, description, price, merchant_id, created_at, updated_at) VALUES
-                                                                                         ('iPhone 15',          'Latest Apple smartphone', 999.99,  1, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
-                                                                                         ('Samsung Galaxy S24', 'Latest Samsung smartphone', 899.99, 1, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
-                                                                                         ('MacBook Pro 16"',    'Apple laptop',             2499.99, 1, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
-                                                                                         ('Dell XPS 13',        'Dell ultrabook',           1299.99, 1, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP);
+-- 3. Products, related to the merchant (product 4 is INDISPONIBLE: it cannot be sold)
+INSERT INTO PRODUCTS (name, description, price, status, merchant_id, created_at, updated_at) VALUES
+                                                                                         ('iPhone 15',          'Latest Apple smartphone', 999.99,  'DISPONIBLE',   1, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                                                                                         ('Samsung Galaxy S24', 'Latest Samsung smartphone', 899.99,  'DISPONIBLE',   1, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                                                                                         ('MacBook Pro 16"',    'Apple laptop',             2499.99, 'DISPONIBLE',   1, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                                                                                         ('Dell XPS 13',        'Dell ultrabook',           1299.99, 'INDISPONIBLE', 1, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP);
 -- 4. A second merchant (user 2 / merchant 2) with his own product (product 5),
 --    used to check that a merchant cannot sell another merchant's products
 INSERT INTO USERS (name, last_name, email, phone, password, role, earned_points, created_at, updated_at)
@@ -24,5 +24,5 @@ VALUES ('Charlie', 'Bernard', 'charlie@example.com', '0611111111',
 INSERT INTO MERCHANTS (headquarters_address, siret_number, user_id)
 VALUES ('5 avenue de Lyon', '98765432100021', 2);
 
-INSERT INTO PRODUCTS (name, description, price, merchant_id, created_at, updated_at) VALUES
-    ('Google Pixel 9', 'Google smartphone', 799.99, 2, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP);
+INSERT INTO PRODUCTS (name, description, price, status, merchant_id, created_at, updated_at) VALUES
+    ('Google Pixel 9', 'Google smartphone', 799.99, 'DISPONIBLE', 2, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP);

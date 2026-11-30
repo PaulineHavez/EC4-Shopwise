@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "Shopwise - Sales (US1, US2, US3)",
-    "description": "Tests for auth, products and the sales user stories. Start the app (port 8080) on a fresh database, then Run collection. Seed data (data.sql): Alice = merchant 1 (products 1-4), Charlie = merchant 2 (product 5), password Password123! for both. The Auth folder logs in and stores the tokens: {{token}} (Alice, used by default), {{customerToken}} (Bob), {{otherMerchantToken}} (Charlie). Every error response is checked to be a JSON ApiError {timestamp, status, error, message, path, fieldErrors?}.",
+    "description": "Tests for auth, products and the sales user stories. Start the app (port 8080) on a fresh database, then Run collection. Seed data (data.sql): Alice = merchant 1 (products 1-4, product 4 is INDISPONIBLE), Charlie = merchant 2 (product 5), password Password123! for both. The Auth folder logs in and stores the tokens: {{token}} (Alice, used by default), {{customerToken}} (Bob), {{otherMerchantToken}} (Charlie). Every error response is checked to be a JSON ApiError {timestamp, status, error, message, path, fieldErrors?}.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -305,10 +305,40 @@
                   "pm.test('201 Created', () => pm.response.to.have.status(201));",
                   "const body = pm.response.json();",
                   "pm.test('Product belongs to the logged-in merchant (Alice = merchant 1)', () => pm.expect(body.merchantId).to.eql(1));",
-                  "pm.test('Fields are saved', () => {",
+                  "pm.test('Fields are saved (status defaults to DISPONIBLE)', () => {",
                   "  pm.expect(body.name).to.eql('AirPods Pro');",
                   "  pm.expect(Number(body.price)).to.eql(279.99);",
+                  "  pm.expect(body.status).to.eql('DISPONIBLE');",
                   "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create an unavailable product as merchant",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/products",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"iPod Classic\",\n  \"description\": \"Discontinued Apple player\",\n  \"price\": 249.99,\n  \"status\": \"INDISPONIBLE\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201 Created', () => pm.response.to.have.status(201));",
+                  "pm.test('Status is saved', () => pm.expect(pm.response.json().status).to.eql('INDISPONIBLE'));"
                 ]
               }
             }
@@ -409,6 +439,34 @@
                 "exec": [
                   "pm.test('400 Bad Request', () => pm.response.to.have.status(400));",
                   "pm.test(\"fieldErrors['price'] = 'Price must be greater than 0'\", () => pm.expect(pm.response.json().fieldErrors['price']).to.eql('Price must be greater than 0'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Error: invalid product status",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/products",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Bad product\",\n  \"price\": 10,\n  \"status\": \"EN_RUPTURE\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('400 Bad Request', () => pm.response.to.have.status(400));"
                 ]
               }
             }
@@ -570,6 +628,35 @@
                 "exec": [
                   "pm.test('404 Not Found', () => pm.response.to.have.status(404));",
                   "pm.test(\"Message: 'Product not found: no product with id 99999'\", () => pm.expect(pm.response.json().message).to.include(\"Product not found: no product with id 99999\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Error: sell an unavailable product",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/commands",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": 1,\n  \"lines\": [\n    {\n      \"productId\": 4,\n      \"quantity\": 1\n    }\n  ]\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('409 Conflict', () => pm.response.to.have.status(409));",
+                  "pm.test(\"Message: 'Product 4 is unavailable and cannot be sold'\", () => pm.expect(pm.response.json().message).to.include(\"Product 4 is unavailable and cannot be sold\"));"
                 ]
               }
             }

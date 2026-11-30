@@ -5,6 +5,7 @@ import java.util.List;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.MappingTarget;
+import org.mapstruct.NullValuePropertyMappingStrategy;
 
 import com.shopwise.app.dto.request.CreateProductRequest;
 import com.shopwise.app.dto.request.UpdateProductRequest;
@@ -18,6 +19,7 @@ public interface ProductMapper {
     Product toEntity(CreateProductRequest dto);
 
     @Mapping(target = "merchant", ignore = true)
+    @Mapping(target = "status", nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
     void updateEntity(UpdateProductRequest dto, @MappingTarget Product entity);
 
     @Mapping(source = "merchant.id", target = "merchantId")

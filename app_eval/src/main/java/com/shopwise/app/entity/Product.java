@@ -13,6 +13,10 @@ import org.hibernate.annotations.UpdateTimestamp;
 @Table(name = "PRODUCTS")
 public class Product {
 
+	public enum Status {
+		DISPONIBLE, INDISPONIBLE
+	}
+
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private Long id;
@@ -25,6 +29,10 @@ public class Product {
 	
 	@Column(nullable = false, precision = 10, scale = 2)
 	private BigDecimal price;
+
+	@Enumerated(EnumType.STRING)
+	@Column(nullable = false, length = 20)
+	private Status status = Status.DISPONIBLE;
 	
 	@CreationTimestamp
     private LocalDateTime createdAt;
@@ -74,6 +82,14 @@ public class Product {
 		this.price = price;
 	}
 
+	public Status getStatus() {
+		return status;
+	}
+
+	public void setStatus(Status status) {
+		this.status = status;
+	}
+
 	public LocalDateTime getCreatedAt() {
 		return createdAt;
 	}
@@ -100,20 +116,21 @@ public class Product {
     
     public Product() {	}
 
-	public Product(Long id, String name, String description, BigDecimal price, LocalDateTime createdAt,
-			LocalDateTime updatedAt) {
+	public Product(Long id, String name, String description, BigDecimal price, Status status,
+			LocalDateTime createdAt, LocalDateTime updatedAt) {
 		super();
 		this.id = id;
 		this.name = name;
 		this.description = description;
 		this.price = price;
+		this.status = status;
 		this.createdAt = createdAt;
 		this.updatedAt = updatedAt;
 	}
 
 	@Override
 	public String toString() {
-		return "Product [id=" + id + ", name=" + name + ", description=" + description + ", price=" + price
+		return "Product [id=" + id + ", name=" + name + ", description=" + description + ", price=" + price + ", status=" + status
 				+ ", createdAt=" + createdAt + ", updatedAt=" + updatedAt + ", merchant=" + merchant +"]";
 	}
    
