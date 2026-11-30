@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "Shopwise - Sales (US1, US2, US3)",
-    "description": "Tests for auth, products and the sales user stories. Start the app (port 8080) on a fresh database, then Run collection. Seed data (data.sql): Alice = merchant 1 (products 1-4), Charlie = merchant 2 (product 5), password Password123! for both. The Auth folder logs in and stores the tokens: {{token}} (Alice, used by default), {{customerToken}} (Bob), {{otherMerchantToken}} (Charlie).",
+    "description": "Tests for auth, products and the sales user stories. Start the app (port 8080) on a fresh database, then Run collection. Seed data (data.sql): Alice = merchant 1 (products 1-4), Charlie = merchant 2 (product 5), password Password123! for both. The Auth folder logs in and stores the tokens: {{token}} (Alice, used by default), {{customerToken}} (Bob), {{otherMerchantToken}} (Charlie). Every error response is checked to be a JSON ApiError {timestamp, status, error, message, path, fieldErrors?}.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -92,7 +92,8 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('401 Unauthorized', () => pm.response.to.have.status(401));"
+                  "pm.test('401 Unauthorized', () => pm.response.to.have.status(401));",
+                  "pm.test(\"Message: 'Invalid email or password'\", () => pm.expect(pm.response.json().message).to.include(\"Invalid email or password\"));"
                 ]
               }
             }
@@ -159,7 +160,8 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('409 Conflict', () => pm.response.to.have.status(409));"
+                  "pm.test('409 Conflict', () => pm.response.to.have.status(409));",
+                  "pm.test(\"Message: 'Email already used'\", () => pm.expect(pm.response.json().message).to.include(\"Email already used\"));"
                 ]
               }
             }
@@ -266,7 +268,8 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('401 Unauthorized', () => pm.response.to.have.status(401));"
+                  "pm.test('401 Unauthorized', () => pm.response.to.have.status(401));",
+                  "pm.test(\"Message: 'Authentication required'\", () => pm.expect(pm.response.json().message).to.include(\"Authentication required\"));"
                 ]
               }
             }
@@ -343,7 +346,8 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('403 Forbidden', () => pm.response.to.have.status(403));"
+                  "pm.test('403 Forbidden', () => pm.response.to.have.status(403));",
+                  "pm.test(\"Message: 'Access denied'\", () => pm.expect(pm.response.json().message).to.include(\"Access denied\"));"
                 ]
               }
             }
@@ -374,7 +378,8 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('401 Unauthorized', () => pm.response.to.have.status(401));"
+                  "pm.test('401 Unauthorized', () => pm.response.to.have.status(401));",
+                  "pm.test(\"Message: 'Authentication required'\", () => pm.expect(pm.response.json().message).to.include(\"Authentication required\"));"
                 ]
               }
             }
@@ -402,7 +407,8 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('400 Bad Request', () => pm.response.to.have.status(400));"
+                  "pm.test('400 Bad Request', () => pm.response.to.have.status(400));",
+                  "pm.test(\"fieldErrors['price'] = 'Price must be greater than 0'\", () => pm.expect(pm.response.json().fieldErrors['price']).to.eql('Price must be greater than 0'));"
                 ]
               }
             }
@@ -505,7 +511,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('400 Bad Request', () => pm.response.to.have.status(400));",
-                  "pm.test('Error on the lines field', () => pm.expect(pm.response.json()).to.have.property('lines'));"
+                  "pm.test(\"fieldErrors['lines'] = 'A sale must contain at least one line'\", () => pm.expect(pm.response.json().fieldErrors['lines']).to.eql('A sale must contain at least one line'));"
                 ]
               }
             }
@@ -533,7 +539,8 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('400 Bad Request', () => pm.response.to.have.status(400));"
+                  "pm.test('400 Bad Request', () => pm.response.to.have.status(400));",
+                  "pm.test(\"fieldErrors['lines[0].quantity'] = 'quantity must be greater than 0'\", () => pm.expect(pm.response.json().fieldErrors['lines[0].quantity']).to.eql('quantity must be greater than 0'));"
                 ]
               }
             }
@@ -562,7 +569,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('404 Not Found', () => pm.response.to.have.status(404));",
-                  "pm.test('Clear error message', () => pm.expect(pm.response.text()).to.include('Product not found'));"
+                  "pm.test(\"Message: 'Product not found: no product with id 99999'\", () => pm.expect(pm.response.json().message).to.include(\"Product not found: no product with id 99999\"));"
                 ]
               }
             }
@@ -619,7 +626,8 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('403 Forbidden: the whole sale is refused', () => pm.response.to.have.status(403));"
+                  "pm.test('403 Forbidden: the whole sale is refused', () => pm.response.to.have.status(403));",
+                  "pm.test(\"Message: 'does not belong to this merchant'\", () => pm.expect(pm.response.json().message).to.include(\"does not belong to this merchant\"));"
                 ]
               }
             }
@@ -657,7 +665,8 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('403 Forbidden', () => pm.response.to.have.status(403));"
+                  "pm.test('403 Forbidden', () => pm.response.to.have.status(403));",
+                  "pm.test(\"Message: 'Access denied'\", () => pm.expect(pm.response.json().message).to.include(\"Access denied\"));"
                 ]
               }
             }
@@ -736,7 +745,8 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test('403 Forbidden', () => pm.response.to.have.status(403));"
+                  "pm.test('403 Forbidden', () => pm.response.to.have.status(403));",
+                  "pm.test(\"Message: 'does not belong to this merchant'\", () => pm.expect(pm.response.json().message).to.include(\"does not belong to this merchant\"));"
                 ]
               }
             }
@@ -821,7 +831,282 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('404 Not Found', () => pm.response.to.have.status(404));",
-                  "pm.test('Clear error message', () => pm.expect(pm.response.text()).to.include('Command not found'));"
+                  "pm.test(\"Message: 'Command not found: no sale with id 99999'\", () => pm.expect(pm.response.json().message).to.include(\"Command not found: no sale with id 99999\"));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Error messages",
+      "item": [
+        {
+          "name": "Error: invalid token",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/commands",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "not-a-real-token",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('401 Unauthorized', () => pm.response.to.have.status(401));",
+                  "pm.test(\"Message: 'Invalid or expired token'\", () => pm.expect(pm.response.json().message).to.include(\"Invalid or expired token\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Error: login with invalid email format",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"not-an-email\",\n  \"password\": \"x\"\n}"
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('400 Bad Request', () => pm.response.to.have.status(400));",
+                  "pm.test(\"fieldErrors['email'] = 'Email must be a valid email address'\", () => pm.expect(pm.response.json().fieldErrors['email']).to.eql('Email must be a valid email address'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Error: register with short password",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Eve\",\n  \"lastName\": \"Short\",\n  \"email\": \"eve@example.com\",\n  \"password\": \"123\"\n}"
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('400 Bad Request', () => pm.response.to.have.status(400));",
+                  "pm.test(\"fieldErrors['password'] = 'Password must be at least 8 characters'\", () => pm.expect(pm.response.json().fieldErrors['password']).to.eql('Password must be at least 8 characters'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Error: malformed JSON",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/commands",
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"userId\": 1, \"lines\": [ "
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('400 Bad Request', () => pm.response.to.have.status(400));",
+                  "pm.test(\"Message: 'Malformed request body'\", () => pm.expect(pm.response.json().message).to.include(\"Malformed request body\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Error: wrong value type",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/commands",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": 1,\n  \"lines\": [\n    {\n      \"productId\": 1,\n      \"quantity\": \"two\"\n    }\n  ]\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('400 Bad Request', () => pm.response.to.have.status(400));",
+                  "pm.test(\"Message: 'Malformed request body'\", () => pm.expect(pm.response.json().message).to.include(\"Malformed request body\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Error: sale id is not a number",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/commands/abc"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('400 Bad Request', () => pm.response.to.have.status(400));",
+                  "pm.test(\"Message: 'Parameter 'id' has an invalid value 'abc''\", () => pm.expect(pm.response.json().message).to.include(\"Parameter 'id' has an invalid value 'abc'\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Error: unknown customer",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/commands",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": 99999,\n  \"lines\": [\n    {\n      \"productId\": 1,\n      \"quantity\": 1\n    }\n  ]\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('404 Not Found', () => pm.response.to.have.status(404));",
+                  "pm.test(\"Message: 'Customer not found: no user with id 99999'\", () => pm.expect(pm.response.json().message).to.include(\"Customer not found: no user with id 99999\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Error: unknown route",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/does-not-exist"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('404 Not Found', () => pm.response.to.have.status(404));",
+                  "pm.test(\"Message: 'No endpoint GET /api/does-not-exist'\", () => pm.expect(pm.response.json().message).to.include(\"No endpoint GET /api/does-not-exist\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Error: method not allowed",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": "{{baseUrl}}/commands"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('405 Method Not Allowed', () => pm.response.to.have.status(405));",
+                  "pm.test(\"Message: 'Method PATCH is not supported'\", () => pm.expect(pm.response.json().message).to.include(\"Method PATCH is not supported\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Error: wrong content type",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "text/plain"
+              }
+            ],
+            "url": "{{baseUrl}}/commands",
+            "body": {
+              "mode": "raw",
+              "raw": "userId=1"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('415 Unsupported Media Type', () => pm.response.to.have.status(415));",
+                  "pm.test(\"Message: 'use 'application/json''\", () => pm.expect(pm.response.json().message).to.include(\"use 'application/json'\"));"
                 ]
               }
             }
@@ -839,5 +1124,24 @@
         "type": "string"
       }
     ]
-  }
+  },
+  "event": [
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Runs after every request: any error must be a clear JSON ApiError",
+          "if (pm.response.code >= 400) {",
+          "  pm.test('Error body is a clear JSON ApiError', () => {",
+          "    const err = pm.response.json();",
+          "    pm.expect(err).to.include.all.keys('timestamp', 'status', 'error', 'message', 'path');",
+          "    pm.expect(err.status).to.eql(pm.response.code);",
+          "    pm.expect(err.message).to.be.a('string').and.not.empty;",
+          "  });",
+          "}"
+        ]
+      }
+    }
+  ]
 }

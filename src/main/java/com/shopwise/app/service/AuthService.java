@@ -51,7 +51,7 @@ public class AuthService {
 
     public RegisterResponse register(RegisterRequest request) {
         if (userRepository.existsByEmail(request.email())) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Email already used");
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Email already used: an account already exists with " + request.email());
         }
 
         User user = new User();
@@ -71,7 +71,7 @@ public class AuthService {
             auth = authenticationManager.authenticate(
                     UsernamePasswordAuthenticationToken.unauthenticated(request.email(), request.password()));
         } catch (AuthenticationException e) {
-            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid credentials");
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid email or password");
         }
 
         List<String> roles = auth.getAuthorities().stream()
@@ -95,7 +95,7 @@ public class AuthService {
 
     public RegisterResponse me(String email) {
         User user = userRepository.findByEmail(email)
-                .orElseThrow(() -> new NotFoundException("User not found"));
+                .orElseThrow(() -> new NotFoundException("User not found: no account with email " + email));
         return new RegisterResponse(user.getId(), user.getEmail(), user.getRole(), user.getCreatedAt());
     }
 }

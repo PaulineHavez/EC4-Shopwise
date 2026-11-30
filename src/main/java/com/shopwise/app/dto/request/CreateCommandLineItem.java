@@ -5,10 +5,11 @@ import jakarta.validation.constraints.Positive;
 
 public class CreateCommandLineItem {
 
-	@NotNull
+	@NotNull(message = "productId is required")
 	private Long productId;
 
-	@NotNull @Positive
+	@NotNull(message = "quantity is required")
+	@Positive(message = "quantity must be greater than 0")
 	private Integer quantity;
 
 	public CreateCommandLineItem() {

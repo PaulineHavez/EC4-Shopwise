@@ -50,9 +50,9 @@ public class CommandServiceImpl implements CommandService {
     public CommandResponse create(CreateCommandRequest request, String merchantEmail) {
         // The seller is always the logged-in merchant (never taken from the request)
         Merchant merchant = merchantRepository.findByUserEmail(merchantEmail)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.FORBIDDEN, "No merchant profile for this user"));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.FORBIDDEN, "Only a merchant account can do this: no merchant profile is linked to this user"));
         User user = userRepository.findById(request.getUserId())
-                .orElseThrow(() -> new NotFoundException("User not found"));
+                .orElseThrow(() -> new NotFoundException("Customer not found: no user with id " + request.getUserId()));
 
         Command command = new Command();
         command.setUser(user);
@@ -61,7 +61,7 @@ public class CommandServiceImpl implements CommandService {
         BigDecimal total = BigDecimal.ZERO;
         for (CreateCommandLineItem item : request.getLines()) {
             Product product = productRepository.findById(item.getProductId())
-                    .orElseThrow(() -> new NotFoundException("Product not found: " + item.getProductId()));
+                    .orElseThrow(() -> new NotFoundException("Product not found: no product with id " + item.getProductId()));
 
             // A merchant can only sell their own products (the wholesale is rolled back otherwise)
             if (!product.getMerchant().getId().equals(merchant.getId())) {
@@ -87,7 +87,7 @@ public class CommandServiceImpl implements CommandService {
     @Override
     public CommandResponse getById(Long id) {
         Command command = commandRepository.findById(id)
-                .orElseThrow(() -> new NotFoundException("Command not found"));
+                .orElseThrow(() -> new NotFoundException("Command not found: no sale with id " + id));
         return commandMapper.toResponse(command);
     }
 
@@ -102,7 +102,7 @@ public class CommandServiceImpl implements CommandService {
     @Override
     public CommandResponse update(Long id, UpdateCommandRequest request) {
         Command command = commandRepository.findById(id)
-                .orElseThrow(() -> new NotFoundException("Command not found"));
+                .orElseThrow(() -> new NotFoundException("Command not found: no sale with id " + id));
         commandMapper.updateEntity(request, command);
         Command updated = commandRepository.save(command);
         return commandMapper.toResponse(updated);
@@ -111,7 +111,7 @@ public class CommandServiceImpl implements CommandService {
     @Override
     public void delete(Long id) {
         if (!commandRepository.existsById(id)) {
-            throw new NotFoundException("Command not found");
+            throw new NotFoundException("Command not found: no sale with id " + id);
         }
         commandRepository.deleteById(id);
     }

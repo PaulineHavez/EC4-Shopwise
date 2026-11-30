@@ -1,5 +1,8 @@
 package com.shopwise.app.security;
 
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.time.LocalDateTime;
 import java.util.Base64;
 
 import javax.crypto.SecretKey;
@@ -8,7 +11,10 @@ import javax.crypto.spec.SecretKeySpec;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.security.access.hierarchicalroles.RoleHierarchy;
 import org.springframework.security.access.hierarchicalroles.RoleHierarchyImpl;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -18,6 +24,7 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
@@ -28,6 +35,9 @@ import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
 import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
 import org.springframework.security.web.SecurityFilterChain;
+
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 
 @Configuration
 @EnableWebSecurity
@@ -48,8 +58,40 @@ public class SecurityConfig {
                 )
                 // Reads "Authorization: Bearer <token>" and validates the JWT on every request
                 .oauth2ResourceServer(oauth2 -> oauth2
-                        .jwt(jwt -> jwt.jwtAuthenticationConverter(jwtAuthenticationConverter())))
+                        .jwt(jwt -> jwt.jwtAuthenticationConverter(jwtAuthenticationConverter()))
+                        .authenticationEntryPoint(SecurityConfig::writeUnauthorized))
+                // Clear JSON errors for requests rejected before reaching a controller
+                .exceptionHandling(e -> e
+                        .authenticationEntryPoint(SecurityConfig::writeUnauthorized)
+                        .accessDeniedHandler((request, response, ex) -> writeError(response, request,
+                                HttpStatus.FORBIDDEN, "Access denied: your role does not allow this action")))
                 .build();
+    }
+
+    /** 401: no token, or a token that is invalid / expired / badly signed. */
+    private static void writeUnauthorized(HttpServletRequest request, HttpServletResponse response,
+            AuthenticationException ex) throws IOException {
+        String header = request.getHeader(HttpHeaders.AUTHORIZATION);
+        String message = (header == null || header.isBlank())
+                ? "Authentication required: log in with POST /api/auth/login and send the token in the 'Authorization: Bearer <token>' header"
+                : "Invalid or expired token: log in again with POST /api/auth/login";
+        response.setHeader(HttpHeaders.WWW_AUTHENTICATE, "Bearer");
+        writeError(response, request, HttpStatus.UNAUTHORIZED, message);
+    }
+
+    /** Same JSON shape as ApiError (see CustomExceptionHandler). Messages are constants, no escaping needed. */
+    private static void writeError(HttpServletResponse response, HttpServletRequest request,
+            HttpStatus status, String message) throws IOException {
+        response.setStatus(status.value());
+        response.setContentType(MediaType.APPLICATION_JSON_VALUE);
+        response.setCharacterEncoding(StandardCharsets.UTF_8.name());
+        response.getWriter().write("{"
+                + "\"timestamp\":\"" + LocalDateTime.now() + "\","
+                + "\"status\":" + status.value() + ","
+                + "\"error\":\"" + status.getReasonPhrase() + "\","
+                + "\"message\":\"" + message + "\","
+                + "\"path\":\"" + request.getRequestURI().replace("\"", "") + "\""
+                + "}");
     }
 
     @Bean

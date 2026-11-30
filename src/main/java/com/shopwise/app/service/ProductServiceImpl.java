@@ -37,7 +37,7 @@ public class ProductServiceImpl implements ProductService {
     /** The product always belongs to the logged-in merchant (never taken from the request). */
     public ProductResponse create(CreateProductRequest request, String merchantEmail) {
         Merchant merchant = merchantRepository.findByUserEmail(merchantEmail)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.FORBIDDEN, "No merchant profile for this user"));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.FORBIDDEN, "Only a merchant account can do this: no merchant profile is linked to this user"));
 
         Product product = productMapper.toEntity(request);
         product.setMerchant(merchant);
@@ -47,7 +47,7 @@ public class ProductServiceImpl implements ProductService {
 
     public ProductResponse getById(Long id) {
         Product product = productRepository.findById(id)
-            .orElseThrow(() -> new NotFoundException("Product not found"));
+            .orElseThrow(() -> new NotFoundException("Product not found: no product with id " + id));
         return productMapper.toResponse(product);
     }
 
@@ -58,7 +58,7 @@ public class ProductServiceImpl implements ProductService {
 
     public ProductResponse update(Long id, UpdateProductRequest request) {
         Product product = productRepository.findById(id)
-            .orElseThrow(() -> new NotFoundException("Product not found"));
+            .orElseThrow(() -> new NotFoundException("Product not found: no product with id " + id));
 
         productMapper.updateEntity(request, product);
 
@@ -68,7 +68,7 @@ public class ProductServiceImpl implements ProductService {
 
     public void delete(Long id) {
         if (!productRepository.existsById(id)) {
-            throw new NotFoundException("Product not found");
+            throw new NotFoundException("Product not found: no product with id " + id);
         }
         productRepository.deleteById(id);
     }

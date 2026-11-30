@@ -9,10 +9,10 @@ import jakarta.validation.constraints.NotNull;
 
 public class CreateCommandRequest {
 
-	@NotNull
+	@NotNull(message = "userId is required (id of the customer who buys)")
 	private Long userId;
 
-	@NotEmpty @Valid
+	@NotEmpty(message = "A sale must contain at least one line") @Valid
 	private List<CreateCommandLineItem> lines = new ArrayList<>();
 
 	public CreateCommandRequest() {

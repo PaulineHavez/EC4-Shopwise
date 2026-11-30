@@ -9,14 +9,15 @@ import jakarta.validation.constraints.Size;
 
 public class CreateProductRequest {
 
-	@NotBlank @Size(max = 100)
+	@NotBlank(message = "Product name is required")
+	@Size(max = 100, message = "Product name must be at most 100 characters")
 	private String name;
 	
-	@Size(max = 500)
+	@Size(max = 500, message = "Description must be at most 500 characters")
 	private String description;
 
-	@NotNull
-	@Positive
+	@NotNull(message = "Price is required")
+	@Positive(message = "Price must be greater than 0")
 	private BigDecimal price;
 
 	public CreateProductRequest() {
