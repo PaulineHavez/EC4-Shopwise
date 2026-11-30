@@ -15,6 +15,7 @@ public class ProductResponse {
 	private LocalDateTime createdAt;
 	private LocalDateTime updatedAt;
 	private Long merchantId;
+	private Integer stock;
 
 	public Long getMerchantId() {
 		return merchantId;
@@ -81,6 +82,14 @@ public class ProductResponse {
 
 	public void setUpdatedAt(LocalDateTime updatedAt) {
 		this.updatedAt = updatedAt;
+	}
+
+	public Integer getStock() {
+		return stock;
+	}
+
+	public void setStock(Integer stock) {
+		this.stock = stock;
 	}
 
 }

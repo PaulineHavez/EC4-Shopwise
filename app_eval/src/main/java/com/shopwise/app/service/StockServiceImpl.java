@@ -2,7 +2,9 @@ package com.shopwise.app.service;
 
 import java.util.List;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 import com.shopwise.app.dto.request.CreateStockRequest;
 import com.shopwise.app.dto.request.UpdateStockRequest;
@@ -35,6 +37,13 @@ public class StockServiceImpl implements StockService {
     public StockResponse create(CreateStockRequest request) {
         Product product = productRepository.findById(request.getProductId())
                 .orElseThrow(() -> new NotFoundException("Product not found"));
+
+        // A product has exactly one stock, created with the product
+        if (product.getStock() != null) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "Product " + product.getId() + " already has a stock: update it instead (PUT /api/stocks/"
+                            + product.getStock().getId() + ")");
+        }
 
         Stock stock = stockMapper.toEntity(request);
         stock.setProduct(product);
@@ -70,7 +79,9 @@ public class StockServiceImpl implements StockService {
         if (!stockRepository.existsById(id)) {
             throw new NotFoundException("Stock not found");
         }
-        stockRepository.deleteById(id);
+        // The stock is mandatory: it is only removed together with its product
+        throw new ResponseStatusException(HttpStatus.CONFLICT,
+                "A product's stock cannot be deleted: set its quantity to 0 instead");
     }
 
 }

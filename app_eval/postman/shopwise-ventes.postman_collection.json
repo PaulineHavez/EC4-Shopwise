@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "Shopwise - Sales (US1, US2, US3)",
-    "description": "Tests for auth, products and the sales user stories. Start the app (port 8080) on a fresh database, then Run collection. Seed data (data.sql): Alice = merchant 1 (products 1-4, product 4 is INDISPONIBLE), Charlie = merchant 2 (product 5), password Password123! for both. The Auth folder logs in and stores the tokens: {{token}} (Alice, used by default), {{customerToken}} (Bob), {{otherMerchantToken}} (Charlie). Every error response is checked to be a JSON ApiError {timestamp, status, error, message, path, fieldErrors?}.",
+    "description": "Tests for auth, products and the sales user stories. Start the app (port 8080) on a fresh database, then Run collection. Seed data (data.sql): Alice = merchant 1 (products 1-4, product 4 is INDISPONIBLE), Charlie = merchant 2 (product 5), stocks: product 1 = 10, 2 = 5, 3 = 3, 4 = 0, 5 = 8, password Password123! for both. The Auth folder logs in and stores the tokens: {{token}} (Alice, used by default), {{customerToken}} (Bob), {{otherMerchantToken}} (Charlie). Every error response is checked to be a JSON ApiError {timestamp, status, error, message, path, fieldErrors?}.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -293,7 +293,7 @@
             "url": "{{baseUrl}}/products",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"AirPods Pro\",\n  \"description\": \"Apple earbuds\",\n  \"price\": 279.99\n}"
+              "raw": "{\n  \"name\": \"AirPods Pro\",\n  \"description\": \"Apple earbuds\",\n  \"price\": 279.99,\n  \"stock\": 15\n}"
             }
           },
           "event": [
@@ -309,7 +309,8 @@
                   "  pm.expect(body.name).to.eql('AirPods Pro');",
                   "  pm.expect(Number(body.price)).to.eql(279.99);",
                   "  pm.expect(body.status).to.eql('DISPONIBLE');",
-                  "});"
+                  "});",
+                  "pm.test('Stock is saved with the product', () => pm.expect(pm.response.json().stock).to.eql(15));"
                 ]
               }
             }
@@ -328,7 +329,7 @@
             "url": "{{baseUrl}}/products",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"iPod Classic\",\n  \"description\": \"Discontinued Apple player\",\n  \"price\": 249.99,\n  \"status\": \"INDISPONIBLE\"\n}"
+              "raw": "{\n  \"name\": \"iPod Classic\",\n  \"description\": \"Discontinued Apple player\",\n  \"price\": 249.99,\n  \"status\": \"INDISPONIBLE\",\n  \"stock\": 10\n}"
             }
           },
           "event": [
@@ -357,7 +358,7 @@
             "url": "{{baseUrl}}/products",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Fake product\",\n  \"price\": 10\n}"
+              "raw": "{\n  \"name\": \"Fake product\",\n  \"price\": 10,\n  \"stock\": 10\n}"
             },
             "auth": {
               "type": "bearer",
@@ -396,7 +397,7 @@
             "url": "{{baseUrl}}/products",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Fake product\",\n  \"price\": 10\n}"
+              "raw": "{\n  \"name\": \"Fake product\",\n  \"price\": 10,\n  \"stock\": 10\n}"
             },
             "auth": {
               "type": "noauth"
@@ -428,7 +429,7 @@
             "url": "{{baseUrl}}/products",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Bad product\",\n  \"price\": -5\n}"
+              "raw": "{\n  \"name\": \"Bad product\",\n  \"price\": -5,\n  \"stock\": 10\n}"
             }
           },
           "event": [
@@ -439,6 +440,64 @@
                 "exec": [
                   "pm.test('400 Bad Request', () => pm.response.to.have.status(400));",
                   "pm.test(\"fieldErrors['price'] = 'Price must be greater than 0'\", () => pm.expect(pm.response.json().fieldErrors['price']).to.eql('Price must be greater than 0'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Error: product without stock",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/products",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"No stock product\",\n  \"price\": 10\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('400 Bad Request', () => pm.response.to.have.status(400));",
+                  "pm.test(\"fieldErrors['stock'] = 'Stock is required'\", () => pm.expect(pm.response.json().fieldErrors['stock']).to.eql('Stock is required'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Error: negative stock",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/products",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Negative stock product\",\n  \"price\": 10,\n  \"stock\": -1\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('400 Bad Request', () => pm.response.to.have.status(400));",
+                  "pm.test(\"fieldErrors['stock'] = 'Stock must be greater than or equal to 0'\", () => pm.expect(pm.response.json().fieldErrors['stock']).to.eql('Stock must be greater than or equal to 0'));"
                 ]
               }
             }
@@ -457,7 +516,7 @@
             "url": "{{baseUrl}}/products",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"Bad product\",\n  \"price\": 10,\n  \"status\": \"EN_RUPTURE\"\n}"
+              "raw": "{\n  \"name\": \"Bad product\",\n  \"price\": 10,\n  \"status\": \"EN_RUPTURE\",\n  \"stock\": 10\n}"
             }
           },
           "event": [
@@ -512,6 +571,26 @@
                   "  pm.expect(Number(body.total)).to.be.closeTo(2899.97, 0.001);",
                   "});",
                   "pm.collectionVariables.set('commandId', body.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Stock is decremented after the sale",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/products/1"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Product 1 stock = 10 - 2 = 8', () => pm.expect(pm.response.json().stock).to.eql(8));"
                 ]
               }
             }
@@ -657,6 +736,35 @@
                 "exec": [
                   "pm.test('409 Conflict', () => pm.response.to.have.status(409));",
                   "pm.test(\"Message: 'Product 4 is unavailable and cannot be sold'\", () => pm.expect(pm.response.json().message).to.include(\"Product 4 is unavailable and cannot be sold\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Error: quantity greater than stock",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/commands",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": 1,\n  \"lines\": [\n    {\n      \"productId\": 2,\n      \"quantity\": 99\n    }\n  ]\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('409 Conflict', () => pm.response.to.have.status(409));",
+                  "pm.test('Message: insufficient stock', () => pm.expect(pm.response.json().message).to.include('Insufficient stock for product 2'));"
                 ]
               }
             }

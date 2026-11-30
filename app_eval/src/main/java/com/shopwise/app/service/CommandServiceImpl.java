@@ -16,6 +16,7 @@ import com.shopwise.app.entity.Command;
 import com.shopwise.app.entity.CommandLine;
 import com.shopwise.app.entity.Merchant;
 import com.shopwise.app.entity.Product;
+import com.shopwise.app.entity.Stock;
 import com.shopwise.app.entity.User;
 import com.shopwise.app.exception.NotFoundException;
 import com.shopwise.app.mapper.CommandMapper;
@@ -74,6 +75,17 @@ public class CommandServiceImpl implements CommandService {
                 throw new ResponseStatusException(HttpStatus.CONFLICT,
                         "Product " + product.getId() + " is unavailable and cannot be sold");
             }
+
+            // A product can only be sold if enough quantity is in stock.
+            // The stock is decremented right away, so the same product on several lines is counted in total.
+            Stock stock = product.getStock();
+            int available = stock == null ? 0 : stock.getQuantity();
+            if (available < item.getQuantity()) {
+                throw new ResponseStatusException(HttpStatus.CONFLICT,
+                        "Insufficient stock for product " + product.getId() + ": requested "
+                                + item.getQuantity() + ", available " + available);
+            }
+            stock.setQuantity(available - item.getQuantity());
 
             CommandLine line = new CommandLine();
             line.setProduct(product);

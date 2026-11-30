@@ -26,3 +26,11 @@ VALUES ('5 avenue de Lyon', '98765432100021', 2);
 
 INSERT INTO PRODUCTS (name, description, price, status, merchant_id, created_at, updated_at) VALUES
     ('Google Pixel 9', 'Google smartphone', 799.99, 'DISPONIBLE', 2, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP);
+
+-- 5. Stocks: every product has exactly one stock (product_id is unique)
+INSERT INTO STOCKS (product_id, quantity, alert_threshold, updated_at) VALUES
+    (1, 10, 2, CURRENT_TIMESTAMP),
+    (2,  5, 1, CURRENT_TIMESTAMP),
+    (3,  3, 1, CURRENT_TIMESTAMP),
+    (4,  0, 0, CURRENT_TIMESTAMP),
+    (5,  8, 2, CURRENT_TIMESTAMP);

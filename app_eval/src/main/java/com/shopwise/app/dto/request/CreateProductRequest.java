@@ -7,6 +7,7 @@ import com.shopwise.app.entity.Product;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.PositiveOrZero;
 import jakarta.validation.constraints.Size;
 
 public class CreateProductRequest {
@@ -24,6 +25,11 @@ public class CreateProductRequest {
 
 	/** Optional: defaults to DISPONIBLE when omitted. */
 	private Product.Status status;
+
+	/** Required: initial quantity in stock (a product cannot exist without stock). */
+	@NotNull(message = "Stock is required")
+	@PositiveOrZero(message = "Stock must be greater than or equal to 0")
+	private Integer stock;
 
 	public CreateProductRequest() {
 	}
@@ -58,5 +64,13 @@ public class CreateProductRequest {
 
 	public void setStatus(Product.Status status) {
 		this.status = status;
+	}
+
+	public Integer getStock() {
+		return stock;
+	}
+
+	public void setStock(Integer stock) {
+		this.stock = stock;
 	}
 }

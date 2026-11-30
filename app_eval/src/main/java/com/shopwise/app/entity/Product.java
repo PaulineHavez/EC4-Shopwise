@@ -44,8 +44,9 @@ public class Product {
 	@JoinColumn(name="merchant_id", nullable = false)
 	private Merchant merchant;
 
-	@OneToMany(mappedBy = "product", cascade = CascadeType.ALL, orphanRemoval = true)
-	private List<Stock> stocks = new ArrayList<>();
+	// Every product has exactly one stock, created and deleted with it
+	@OneToOne(mappedBy = "product", cascade = CascadeType.ALL, orphanRemoval = true)
+	private Stock stock;
 
 	@OneToMany(mappedBy = "product")
 	private List<CommandLine> lines = new ArrayList<>();
@@ -104,6 +105,18 @@ public class Product {
 
 	public void setMerchant(Merchant merchant) {
 		this.merchant = merchant;
+	}
+
+	public Stock getStock() {
+		return stock;
+	}
+
+	/** Links both sides of the relation. */
+	public void setStock(Stock stock) {
+		this.stock = stock;
+		if (stock != null) {
+			stock.setProduct(this);
+		}
 	}
 
 	public LocalDateTime getUpdatedAt() {

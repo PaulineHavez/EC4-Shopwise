@@ -11,6 +11,7 @@ import com.shopwise.app.dto.request.UpdateProductRequest;
 import com.shopwise.app.dto.response.ProductResponse;
 import com.shopwise.app.entity.Merchant;
 import com.shopwise.app.entity.Product;
+import com.shopwise.app.entity.Stock;
 import com.shopwise.app.exception.NotFoundException;
 import com.shopwise.app.mapper.ProductMapper;
 import com.shopwise.app.repository.MerchantRepository;
@@ -44,6 +45,12 @@ public class ProductServiceImpl implements ProductService {
         if (product.getStatus() == null) {
             product.setStatus(Product.Status.DISPONIBLE);
         }
+
+        // The stock is mandatory and saved with the product (cascade)
+        Stock stock = new Stock();
+        stock.setQuantity(request.getStock());
+        product.setStock(stock);
+
         Product saved = productRepository.save(product);
         return productMapper.toResponse(saved);
     }
