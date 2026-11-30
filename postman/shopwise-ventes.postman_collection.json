@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "Shopwise - Sales (US1, US2, US3)",
-    "description": "Tests for auth and the sales user stories. Start the app (port 8080), then Run collection. The Auth folder logs in as Alice (merchant, password Password123!) and stores the token used by every other request. Data comes from data.sql (user 1, merchant 1, products 1 = 999.99 and 2 = 899.99).",
+    "description": "Tests for auth, products and the sales user stories. Start the app (port 8080) on a fresh database, then Run collection. Seed data (data.sql): Alice = merchant 1 (products 1-4), Charlie = merchant 2 (product 5), password Password123! for both. The Auth folder logs in and stores the tokens: {{token}} (Alice, used by default), {{customerToken}} (Bob), {{otherMerchantToken}} (Charlie).",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -15,6 +15,14 @@
     },
     {
       "key": "token",
+      "value": ""
+    },
+    {
+      "key": "customerToken",
+      "value": ""
+    },
+    {
+      "key": "otherMerchantToken",
       "value": ""
     }
   ],
@@ -158,6 +166,70 @@
           ]
         },
         {
+          "name": "Login as customer (Bob)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"bob@example.com\",\n  \"password\": \"Password123!\"\n}"
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('customerToken', pm.response.json().accessToken);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login as other merchant (Charlie)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"charlie@example.com\",\n  \"password\": \"Password123!\"\n}"
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set('otherMerchantToken', pm.response.json().accessToken);"
+                ]
+              }
+            }
+          ]
+        },
+        {
           "name": "Current user (me)",
           "request": {
             "method": "GET",
@@ -203,6 +275,142 @@
       ]
     },
     {
+      "name": "Products - create (merchant only)",
+      "item": [
+        {
+          "name": "Create a product as merchant",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/products",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"AirPods Pro\",\n  \"description\": \"Apple earbuds\",\n  \"price\": 279.99\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201 Created', () => pm.response.to.have.status(201));",
+                  "const body = pm.response.json();",
+                  "pm.test('Product belongs to the logged-in merchant (Alice = merchant 1)', () => pm.expect(body.merchantId).to.eql(1));",
+                  "pm.test('Fields are saved', () => {",
+                  "  pm.expect(body.name).to.eql('AirPods Pro');",
+                  "  pm.expect(Number(body.price)).to.eql(279.99);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Error: customer cannot create a product",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/products",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Fake product\",\n  \"price\": 10\n}"
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{customerToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('403 Forbidden', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Error: create a product without token",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/products",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Fake product\",\n  \"price\": 10\n}"
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('401 Unauthorized', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Error: invalid product (negative price)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/products",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Bad product\",\n  \"price\": -5\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('400 Bad Request', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
       "name": "US1 - Record a sale",
       "item": [
         {
@@ -218,7 +426,7 @@
             "url": "{{baseUrl}}/commands",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"userId\": 1,\n  \"merchantId\": 1,\n  \"lines\": [\n    { \"productId\": 1, \"quantity\": 2 },\n    { \"productId\": 2, \"quantity\": 1 }\n  ]\n}"
+              "raw": "{\n  \"userId\": 1,\n  \"lines\": [\n    {\n      \"productId\": 1,\n      \"quantity\": 2\n    },\n    {\n      \"productId\": 2,\n      \"quantity\": 1\n    }\n  ]\n}"
             }
           },
           "event": [
@@ -229,6 +437,7 @@
                 "exec": [
                   "pm.test('201 Created', () => pm.response.to.have.status(201));",
                   "const body = pm.response.json();",
+                  "pm.test('Seller is the logged-in merchant (Alice = merchant 1)', () => pm.expect(body.merchantId).to.eql(1));",
                   "pm.test('The sale contains several products', () => pm.expect(body.lines).to.have.lengthOf(2));",
                   "pm.test('The unit price comes from the database', () => {",
                   "  const l1 = body.lines.find(l => l.productId === 1);",
@@ -257,7 +466,7 @@
             "url": "{{baseUrl}}/commands",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"userId\": 1,\n  \"merchantId\": 1,\n  \"lines\": [\n    { \"productId\": 3, \"quantity\": 1 }\n  ]\n}"
+              "raw": "{\n  \"userId\": 1,\n  \"lines\": [\n    {\n      \"productId\": 3,\n      \"quantity\": 1\n    }\n  ]\n}"
             }
           },
           "event": [
@@ -286,7 +495,7 @@
             "url": "{{baseUrl}}/commands",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"userId\": 1,\n  \"merchantId\": 1,\n  \"lines\": []\n}"
+              "raw": "{\n  \"userId\": 1,\n  \"lines\": []\n}"
             }
           },
           "event": [
@@ -315,7 +524,7 @@
             "url": "{{baseUrl}}/commands",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"userId\": 1,\n  \"merchantId\": 1,\n  \"lines\": [ { \"productId\": 1, \"quantity\": -1 } ]\n}"
+              "raw": "{\n  \"userId\": 1,\n  \"lines\": [\n    {\n      \"productId\": 1,\n      \"quantity\": -1\n    }\n  ]\n}"
             }
           },
           "event": [
@@ -343,7 +552,7 @@
             "url": "{{baseUrl}}/commands",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"userId\": 1,\n  \"merchantId\": 1,\n  \"lines\": [ { \"productId\": 99999, \"quantity\": 1 } ]\n}"
+              "raw": "{\n  \"userId\": 1,\n  \"lines\": [\n    {\n      \"productId\": 99999,\n      \"quantity\": 1\n    }\n  ]\n}"
             }
           },
           "event": [
@@ -354,6 +563,180 @@
                 "exec": [
                   "pm.test('404 Not Found', () => pm.response.to.have.status(404));",
                   "pm.test('Clear error message', () => pm.expect(pm.response.text()).to.include('Product not found'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Error: sell another merchant's product",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/commands",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": 1,\n  \"lines\": [\n    {\n      \"productId\": 5,\n      \"quantity\": 1\n    }\n  ]\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('403 Forbidden', () => pm.response.to.have.status(403));",
+                  "pm.test('Clear error message', () => pm.expect(pm.response.text()).to.include('does not belong to this merchant'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Error: sale mixing own and other merchant's products",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/commands",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": 1,\n  \"lines\": [\n    {\n      \"productId\": 1,\n      \"quantity\": 1\n    },\n    {\n      \"productId\": 5,\n      \"quantity\": 1\n    }\n  ]\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('403 Forbidden: the whole sale is refused', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Error: customer cannot create a sale",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/commands",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": 1,\n  \"lines\": [\n    {\n      \"productId\": 1,\n      \"quantity\": 1\n    }\n  ]\n}"
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{customerToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('403 Forbidden', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Other merchant sells his own product",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/commands",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": 1,\n  \"lines\": [\n    {\n      \"productId\": 5,\n      \"quantity\": 2\n    }\n  ]\n}"
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{otherMerchantToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201 Created', () => pm.response.to.have.status(201));",
+                  "const body = pm.response.json();",
+                  "pm.test('Seller is Charlie (merchant 2)', () => pm.expect(body.merchantId).to.eql(2));",
+                  "pm.test('Total = 2 x 799.99', () => pm.expect(Number(body.total)).to.be.closeTo(1599.98, 0.001));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Error: other merchant sells Alice's product",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/commands",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": 1,\n  \"lines\": [\n    {\n      \"productId\": 1,\n      \"quantity\": 1\n    }\n  ]\n}"
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{otherMerchantToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('403 Forbidden', () => pm.response.to.have.status(403));"
                 ]
               }
             }

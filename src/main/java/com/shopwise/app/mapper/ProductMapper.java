@@ -3,6 +3,7 @@ package com.shopwise.app.mapper;
 import java.util.List;
 
 import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
 import org.mapstruct.MappingTarget;
 
 import com.shopwise.app.dto.request.CreateProductRequest;
@@ -13,10 +14,13 @@ import com.shopwise.app.entity.Product;
 @Mapper(componentModel = "spring")
 public interface ProductMapper {
 	
+    @Mapping(target = "merchant", ignore = true)
     Product toEntity(CreateProductRequest dto);
 
+    @Mapping(target = "merchant", ignore = true)
     void updateEntity(UpdateProductRequest dto, @MappingTarget Product entity);
 
+    @Mapping(source = "merchant.id", target = "merchantId")
     ProductResponse toResponse(Product product);
     
     List<ProductResponse> toResponseList(List<Product> products);

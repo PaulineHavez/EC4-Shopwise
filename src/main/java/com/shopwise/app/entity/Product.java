@@ -82,6 +82,14 @@ public class Product {
 		this.createdAt = createdAt;
 	}
 
+	public Merchant getMerchant() {
+		return merchant;
+	}
+
+	public void setMerchant(Merchant merchant) {
+		this.merchant = merchant;
+	}
+
 	public LocalDateTime getUpdatedAt() {
 		return updatedAt;
 	}

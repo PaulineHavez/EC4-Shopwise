@@ -8,7 +8,7 @@ import com.shopwise.app.dto.response.ProductResponse;
 
 public interface ProductService {
 	
-    public ProductResponse create(CreateProductRequest request);
+    public ProductResponse create(CreateProductRequest request, String merchantEmail);
 
     public ProductResponse getById(Long id);
 

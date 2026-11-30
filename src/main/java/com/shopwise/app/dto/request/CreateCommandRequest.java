@@ -12,9 +12,6 @@ public class CreateCommandRequest {
 	@NotNull
 	private Long userId;
 
-	@NotNull
-	private Long merchantId;
-
 	@NotEmpty @Valid
 	private List<CreateCommandLineItem> lines = new ArrayList<>();
 
@@ -27,14 +24,6 @@ public class CreateCommandRequest {
 
 	public void setUserId(Long userId) {
 		this.userId = userId;
-	}
-
-	public Long getMerchantId() {
-		return merchantId;
-	}
-
-	public void setMerchantId(Long merchantId) {
-		this.merchantId = merchantId;
 	}
 
 	public List<CreateCommandLineItem> getLines() {

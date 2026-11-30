@@ -4,7 +4,9 @@ import java.math.BigDecimal;
 import java.util.List;
 
 import org.springframework.data.domain.Sort;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 import com.shopwise.app.dto.request.CreateCommandLineItem;
 import com.shopwise.app.dto.request.CreateCommandRequest;
@@ -45,11 +47,12 @@ public class CommandServiceImpl implements CommandService {
     }
 
     @Override
-    public CommandResponse create(CreateCommandRequest request) {
+    public CommandResponse create(CreateCommandRequest request, String merchantEmail) {
+        // The seller is always the logged-in merchant (never taken from the request)
+        Merchant merchant = merchantRepository.findByUserEmail(merchantEmail)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.FORBIDDEN, "No merchant profile for this user"));
         User user = userRepository.findById(request.getUserId())
                 .orElseThrow(() -> new NotFoundException("User not found"));
-        Merchant merchant = merchantRepository.findById(request.getMerchantId())
-                .orElseThrow(() -> new NotFoundException("Merchant not found"));
 
         Command command = new Command();
         command.setUser(user);
@@ -59,6 +62,12 @@ public class CommandServiceImpl implements CommandService {
         for (CreateCommandLineItem item : request.getLines()) {
             Product product = productRepository.findById(item.getProductId())
                     .orElseThrow(() -> new NotFoundException("Product not found: " + item.getProductId()));
+
+            // A merchant can only sell their own products (the wholesale is rolled back otherwise)
+            if (!product.getMerchant().getId().equals(merchant.getId())) {
+                throw new ResponseStatusException(HttpStatus.FORBIDDEN,
+                        "Product " + product.getId() + " does not belong to this merchant");
+            }
 
             CommandLine line = new CommandLine();
             line.setProduct(product);

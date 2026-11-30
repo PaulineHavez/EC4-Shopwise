@@ -8,7 +8,7 @@ import com.shopwise.app.dto.response.CommandResponse;
 
 public interface CommandService {
 
-	public CommandResponse create(CreateCommandRequest request);
+	public CommandResponse create(CreateCommandRequest request, String merchantEmail);
 
 	public CommandResponse getById(Long id);
 

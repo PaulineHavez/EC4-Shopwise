@@ -11,6 +11,15 @@ public class ProductResponse {
 	private BigDecimal price;
 	private LocalDateTime createdAt;
 	private LocalDateTime updatedAt;
+	private Long merchantId;
+
+	public Long getMerchantId() {
+		return merchantId;
+	}
+
+	public void setMerchantId(Long merchantId) {
+		this.merchantId = merchantId;
+	}
 
 	public ProductResponse() {
 	}

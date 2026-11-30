@@ -2,14 +2,18 @@ package com.shopwise.app.service;
 
 import java.util.List;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 import com.shopwise.app.dto.request.CreateProductRequest;
 import com.shopwise.app.dto.request.UpdateProductRequest;
 import com.shopwise.app.dto.response.ProductResponse;
+import com.shopwise.app.entity.Merchant;
 import com.shopwise.app.entity.Product;
 import com.shopwise.app.exception.NotFoundException;
 import com.shopwise.app.mapper.ProductMapper;
+import com.shopwise.app.repository.MerchantRepository;
 import com.shopwise.app.repository.ProductRepository;
 
 import jakarta.transaction.Transactional;
@@ -20,15 +24,23 @@ public class ProductServiceImpl implements ProductService {
 
 	private final ProductRepository productRepository;
 	private final ProductMapper productMapper;
+	private final MerchantRepository merchantRepository;
 	
-	public ProductServiceImpl(ProductRepository productRepository, ProductMapper productMapper) {
+	public ProductServiceImpl(ProductRepository productRepository, ProductMapper productMapper,
+			MerchantRepository merchantRepository) {
 		super();
 		this.productRepository = productRepository;
 		this.productMapper = productMapper;
+		this.merchantRepository = merchantRepository;
 	}
 	
-    public ProductResponse create(CreateProductRequest request) {
+    /** The product always belongs to the logged-in merchant (never taken from the request). */
+    public ProductResponse create(CreateProductRequest request, String merchantEmail) {
+        Merchant merchant = merchantRepository.findByUserEmail(merchantEmail)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.FORBIDDEN, "No merchant profile for this user"));
+
         Product product = productMapper.toEntity(request);
+        product.setMerchant(merchant);
         Product saved = productRepository.save(product);
         return productMapper.toResponse(saved);
     }
@@ -61,4 +73,4 @@ public class ProductServiceImpl implements ProductService {
         productRepository.deleteById(id);
     }
 	
-}
+}
