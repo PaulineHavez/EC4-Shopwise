@@ -1,12 +1,14 @@
 package com.shopwise.app.dto.request;
 
+import java.util.UUID;
+
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 
 public class CreateStockRequest {
 
 	@NotNull
-	private Long productId;
+	private UUID productId;
 
 	@NotNull @Min(0)
 	private Integer quantity;
@@ -17,11 +19,11 @@ public class CreateStockRequest {
 	public CreateStockRequest() {
 	}
 
-	public Long getProductId() {
+	public UUID getProductId() {
 		return productId;
 	}
 
-	public void setProductId(Long productId) {
+	public void setProductId(UUID productId) {
 		this.productId = productId;
 	}
 

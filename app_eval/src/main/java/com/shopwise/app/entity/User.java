@@ -1,6 +1,7 @@
 package com.shopwise.app.entity;
 
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Email;
@@ -16,8 +17,8 @@ public class User {
     }
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    @GeneratedValue(strategy = GenerationType.UUID)
+    private UUID id;
 
     @Column(nullable = false, length = 100)
     private String name;
@@ -54,7 +55,7 @@ public class User {
     public User() {
     }
 
-    public User(Long id, String name, String lastName, String email, String phone,
+    public User(UUID id, String name, String lastName, String email, String phone,
                 String password, Role role, Integer earnedPoints, LocalDateTime createdAt, LocalDateTime updatedAt) {
         this.id = id;
         this.name = name;
@@ -68,11 +69,11 @@ public class User {
         this.updatedAt = updatedAt;
     }
 
-    public Long getId() {
+    public UUID getId() {
         return id;
     }
 
-    public void setId(Long userId) {
+    public void setId(UUID userId) {
         this.id = userId;
     }
 

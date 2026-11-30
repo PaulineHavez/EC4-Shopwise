@@ -4,14 +4,15 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 public class CommandResponse {
 
-	private Long id;
+	private UUID id;
 	private LocalDateTime createdAt;
 	private BigDecimal total;
-	private Long userId;
-	private Long merchantId;
+	private UUID userId;
+	private UUID merchantId;
 	private List<CommandLineResponse> lines = new ArrayList<>();
 
 	public CommandResponse() {
@@ -25,11 +26,11 @@ public class CommandResponse {
 		this.lines = lines;
 	}
 
-	public Long getId() {
+	public UUID getId() {
 		return id;
 	}
 
-	public void setId(Long id) {
+	public void setId(UUID id) {
 		this.id = id;
 	}
 
@@ -49,19 +50,19 @@ public class CommandResponse {
 		this.total = total;
 	}
 
-	public Long getUserId() {
+	public UUID getUserId() {
 		return userId;
 	}
 
-	public void setUserId(Long userId) {
+	public void setUserId(UUID userId) {
 		this.userId = userId;
 	}
 
-	public Long getMerchantId() {
+	public UUID getMerchantId() {
 		return merchantId;
 	}
 
-	public void setMerchantId(Long merchantId) {
+	public void setMerchantId(UUID merchantId) {
 		this.merchantId = merchantId;
 	}
 

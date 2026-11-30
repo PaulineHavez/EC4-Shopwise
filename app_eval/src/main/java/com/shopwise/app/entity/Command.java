@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 import jakarta.persistence.*;
 import org.hibernate.annotations.CreationTimestamp;
@@ -13,8 +14,8 @@ import org.hibernate.annotations.CreationTimestamp;
 public class Command {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    @GeneratedValue(strategy = GenerationType.UUID)
+    private UUID id;
 
     @CreationTimestamp
     private LocalDateTime createdAt;
@@ -36,7 +37,7 @@ public class Command {
     public Command() {
     }
 
-    public Command(Long id, LocalDateTime createdAt, BigDecimal total, User user, Merchant merchant) {
+    public Command(UUID id, LocalDateTime createdAt, BigDecimal total, User user, Merchant merchant) {
         this.id = id;
         this.createdAt = createdAt;
         this.total = total;
@@ -54,11 +55,11 @@ public class Command {
         line.setCommand(null);
     }
 
-    public Long getId() {
+    public UUID getId() {
         return id;
     }
 
-    public void setId(Long id) {
+    public void setId(UUID id) {
         this.id = id;
     }
 

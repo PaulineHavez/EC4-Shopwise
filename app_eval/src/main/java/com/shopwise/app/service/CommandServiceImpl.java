@@ -2,6 +2,7 @@ package com.shopwise.app.service;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.UUID;
 
 import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
@@ -98,12 +99,12 @@ public class CommandServiceImpl implements CommandService {
         command.setTotal(total);
 
         // cascade = ALL on Command.lines : lines are inserted with the command
-        Command saved = commandRepository.save(command);
+        Command saved = commandRepository.saveAndFlush(command); // flush so the timestamps are set in the response
         return commandMapper.toResponse(saved);
     }
 
     @Override
-    public CommandResponse getById(Long id) {
+    public CommandResponse getById(UUID id) {
         Command command = commandRepository.findById(id)
                 .orElseThrow(() -> new NotFoundException("Command not found: no sale with id " + id));
         return commandMapper.toResponse(command);
@@ -118,16 +119,16 @@ public class CommandServiceImpl implements CommandService {
     }
 
     @Override
-    public CommandResponse update(Long id, UpdateCommandRequest request) {
+    public CommandResponse update(UUID id, UpdateCommandRequest request) {
         Command command = commandRepository.findById(id)
                 .orElseThrow(() -> new NotFoundException("Command not found: no sale with id " + id));
         commandMapper.updateEntity(request, command);
-        Command updated = commandRepository.save(command);
+        Command updated = commandRepository.saveAndFlush(command); // flush so the timestamps are set in the response
         return commandMapper.toResponse(updated);
     }
 
     @Override
-    public void delete(Long id) {
+    public void delete(UUID id) {
         if (!commandRepository.existsById(id)) {
             throw new NotFoundException("Command not found: no sale with id " + id);
         }

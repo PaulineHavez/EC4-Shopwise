@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 import jakarta.persistence.*;
 import org.hibernate.annotations.CreationTimestamp;
@@ -18,8 +19,8 @@ public class Product {
 	}
 
 	@Id
-	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	private Long id;
+	@GeneratedValue(strategy = GenerationType.UUID)
+	private UUID id;
 	
 	@Column(nullable = false, length = 100)
 	private String name;
@@ -51,11 +52,11 @@ public class Product {
 	@OneToMany(mappedBy = "product")
 	private List<CommandLine> lines = new ArrayList<>();
 
-	public Long getId() {
+	public UUID getId() {
 		return id;
 	}
 
-	public void setId(Long id) {
+	public void setId(UUID id) {
 		this.id = id;
 	}
 
@@ -129,7 +130,7 @@ public class Product {
     
     public Product() {	}
 
-	public Product(Long id, String name, String description, BigDecimal price, Status status,
+	public Product(UUID id, String name, String description, BigDecimal price, Status status,
 			LocalDateTime createdAt, LocalDateTime updatedAt) {
 		super();
 		this.id = id;

@@ -1,6 +1,7 @@
 package com.shopwise.app.entity;
 
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 import jakarta.persistence.*;
 import org.hibernate.annotations.UpdateTimestamp;
@@ -10,8 +11,8 @@ import org.hibernate.annotations.UpdateTimestamp;
 public class Stock {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    @GeneratedValue(strategy = GenerationType.UUID)
+    private UUID id;
 
     @Column(nullable = false)
     private Integer quantity = 0;
@@ -29,7 +30,7 @@ public class Stock {
     public Stock() {
     }
 
-    public Stock(Long id, Product product, Integer quantity, Integer alertThreshold, LocalDateTime updatedAt) {
+    public Stock(UUID id, Product product, Integer quantity, Integer alertThreshold, LocalDateTime updatedAt) {
         this.id = id;
         this.product = product;
         this.quantity = quantity;
@@ -37,11 +38,11 @@ public class Stock {
         this.updatedAt = updatedAt;
     }
 
-    public Long getId() {
+    public UUID getId() {
         return id;
     }
 
-    public void setId(Long id) {
+    public void setId(UUID id) {
         this.id = id;
     }
 

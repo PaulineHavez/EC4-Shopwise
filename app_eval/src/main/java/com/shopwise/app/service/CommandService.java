@@ -1,6 +1,7 @@
 package com.shopwise.app.service;
 
 import java.util.List;
+import java.util.UUID;
 
 import com.shopwise.app.dto.request.CreateCommandRequest;
 import com.shopwise.app.dto.request.UpdateCommandRequest;
@@ -10,12 +11,12 @@ public interface CommandService {
 
 	public CommandResponse create(CreateCommandRequest request, String merchantEmail);
 
-	public CommandResponse getById(Long id);
+	public CommandResponse getById(UUID id);
 
 	public List<CommandResponse> getAll();
 
-	public CommandResponse update(Long id, UpdateCommandRequest request);
+	public CommandResponse update(UUID id, UpdateCommandRequest request);
 
-	public void delete(Long id);
+	public void delete(UUID id);
 
 }

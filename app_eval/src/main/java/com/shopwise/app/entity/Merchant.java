@@ -2,6 +2,7 @@ package com.shopwise.app.entity;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 import jakarta.persistence.*;
 
@@ -9,8 +10,8 @@ import jakarta.persistence.*;
 @Table(name = "MERCHANTS")
 public class Merchant {
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    @GeneratedValue(strategy = GenerationType.UUID)
+    private UUID id;
 
     @Column(nullable = false, length = 300)
     private String headquarters_address;
@@ -25,17 +26,17 @@ public class Merchant {
     @JoinColumn(name="user_id", nullable = false)
     private User user;
 
-    public Long getId() {
+    public UUID getId() {
         return id;
     }
 
-    public void setId(Long id) {
+    public void setId(UUID id) {
         this.id = id;
     }
 
     public Merchant() {	}
 
-    public Merchant(Long id, String siret_number, String headquarters_address, User user ) {
+    public Merchant(UUID id, String siret_number, String headquarters_address, User user ) {
         super();
         this.id = id;
         this.siret_number = siret_number;

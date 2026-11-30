@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "Shopwise - Sales (US1, US2, US3)",
-    "description": "Tests for auth, products and the sales user stories. Start the app (port 8080) on a fresh database, then Run collection. Seed data (data.sql): Alice = merchant 1 (products 1-4, product 4 is INDISPONIBLE), Charlie = merchant 2 (product 5), stocks: product 1 = 10, 2 = 5, 3 = 3, 4 = 0, 5 = 8, password Password123! for both. The Auth folder logs in and stores the tokens: {{token}} (Alice, used by default), {{customerToken}} (Bob), {{otherMerchantToken}} (Charlie). Every error response is checked to be a JSON ApiError {timestamp, status, error, message, path, fieldErrors?}.",
+    "description": "Tests for auth, products and the sales user stories. Start the app (port 8080) on a fresh database, then Run collection. Seed data (data.sql), ids are fixed UUIDs stored in the collection variables: Alice = merchant {{aliceMerchantId}} (products iphoneId, galaxyId, macbookId, dellId; dellId is INDISPONIBLE), Charlie = merchant {{charlieMerchantId}} (product pixelId), stocks: iPhone 10, Galaxy 5, MacBook 3, Dell 0, Pixel 8, password Password123! for both. The Auth folder logs in and stores the tokens: {{token}} (Alice, used by default), {{customerToken}} (Bob), {{otherMerchantToken}} (Charlie). Every error response is checked to be a JSON ApiError {timestamp, status, error, message, path, fieldErrors?}.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -24,6 +24,42 @@
     {
       "key": "otherMerchantToken",
       "value": ""
+    },
+    {
+      "key": "aliceUserId",
+      "value": "11111111-0000-4000-8000-000000000001"
+    },
+    {
+      "key": "aliceMerchantId",
+      "value": "22222222-0000-4000-8000-000000000001"
+    },
+    {
+      "key": "charlieMerchantId",
+      "value": "22222222-0000-4000-8000-000000000002"
+    },
+    {
+      "key": "iphoneId",
+      "value": "33333333-0000-4000-8000-000000000001"
+    },
+    {
+      "key": "galaxyId",
+      "value": "33333333-0000-4000-8000-000000000002"
+    },
+    {
+      "key": "macbookId",
+      "value": "33333333-0000-4000-8000-000000000003"
+    },
+    {
+      "key": "dellId",
+      "value": "33333333-0000-4000-8000-000000000004"
+    },
+    {
+      "key": "pixelId",
+      "value": "33333333-0000-4000-8000-000000000005"
+    },
+    {
+      "key": "unknownId",
+      "value": "00000000-0000-4000-8000-000000000000"
     }
   ],
   "item": [
@@ -304,7 +340,7 @@
                 "exec": [
                   "pm.test('201 Created', () => pm.response.to.have.status(201));",
                   "const body = pm.response.json();",
-                  "pm.test('Product belongs to the logged-in merchant (Alice = merchant 1)', () => pm.expect(body.merchantId).to.eql(1));",
+                  "pm.test('Product belongs to the logged-in merchant (Alice)', () => pm.expect(body.merchantId).to.eql(pm.collectionVariables.get('aliceMerchantId')));",
                   "pm.test('Fields are saved (status defaults to DISPONIBLE)', () => {",
                   "  pm.expect(body.name).to.eql('AirPods Pro');",
                   "  pm.expect(Number(body.price)).to.eql(279.99);",
@@ -549,7 +585,7 @@
             "url": "{{baseUrl}}/commands",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"userId\": 1,\n  \"lines\": [\n    {\n      \"productId\": 1,\n      \"quantity\": 2\n    },\n    {\n      \"productId\": 2,\n      \"quantity\": 1\n    }\n  ]\n}"
+              "raw": "{\n  \"userId\": \"{{aliceUserId}}\",\n  \"lines\": [\n    {\n      \"productId\": \"{{iphoneId}}\",\n      \"quantity\": 2\n    },\n    {\n      \"productId\": \"{{galaxyId}}\",\n      \"quantity\": 1\n    }\n  ]\n}"
             }
           },
           "event": [
@@ -560,10 +596,10 @@
                 "exec": [
                   "pm.test('201 Created', () => pm.response.to.have.status(201));",
                   "const body = pm.response.json();",
-                  "pm.test('Seller is the logged-in merchant (Alice = merchant 1)', () => pm.expect(body.merchantId).to.eql(1));",
+                  "pm.test('Seller is the logged-in merchant (Alice)', () => pm.expect(body.merchantId).to.eql(pm.collectionVariables.get('aliceMerchantId')));",
                   "pm.test('The sale contains several products', () => pm.expect(body.lines).to.have.lengthOf(2));",
                   "pm.test('The unit price comes from the database', () => {",
-                  "  const l1 = body.lines.find(l => l.productId === 1);",
+                  "  const l1 = body.lines.find(l => l.productId === pm.collectionVariables.get('iphoneId'));",
                   "  pm.expect(Number(l1.productPrice)).to.eql(999.99);",
                   "  pm.expect(l1.quantity).to.eql(2);",
                   "});",
@@ -581,7 +617,7 @@
           "request": {
             "method": "GET",
             "header": [],
-            "url": "{{baseUrl}}/products/1"
+            "url": "{{baseUrl}}/products/{{iphoneId}}"
           },
           "event": [
             {
@@ -590,7 +626,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('200 OK', () => pm.response.to.have.status(200));",
-                  "pm.test('Product 1 stock = 10 - 2 = 8', () => pm.expect(pm.response.json().stock).to.eql(8));"
+                  "pm.test('iPhone stock = 10 - 2 = 8', () => pm.expect(pm.response.json().stock).to.eql(8));"
                 ]
               }
             }
@@ -609,7 +645,7 @@
             "url": "{{baseUrl}}/commands",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"userId\": 1,\n  \"lines\": [\n    {\n      \"productId\": 3,\n      \"quantity\": 1\n    }\n  ]\n}"
+              "raw": "{\n  \"userId\": \"{{aliceUserId}}\",\n  \"lines\": [\n    {\n      \"productId\": \"{{macbookId}}\",\n      \"quantity\": 1\n    }\n  ]\n}"
             }
           },
           "event": [
@@ -638,7 +674,7 @@
             "url": "{{baseUrl}}/commands",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"userId\": 1,\n  \"lines\": []\n}"
+              "raw": "{\n  \"userId\": \"{{aliceUserId}}\",\n  \"lines\": []\n}"
             }
           },
           "event": [
@@ -667,7 +703,7 @@
             "url": "{{baseUrl}}/commands",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"userId\": 1,\n  \"lines\": [\n    {\n      \"productId\": 1,\n      \"quantity\": -1\n    }\n  ]\n}"
+              "raw": "{\n  \"userId\": \"{{aliceUserId}}\",\n  \"lines\": [\n    {\n      \"productId\": \"{{iphoneId}}\",\n      \"quantity\": -1\n    }\n  ]\n}"
             }
           },
           "event": [
@@ -696,7 +732,7 @@
             "url": "{{baseUrl}}/commands",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"userId\": 1,\n  \"lines\": [\n    {\n      \"productId\": 99999,\n      \"quantity\": 1\n    }\n  ]\n}"
+              "raw": "{\n  \"userId\": \"{{aliceUserId}}\",\n  \"lines\": [\n    {\n      \"productId\": \"{{unknownId}}\",\n      \"quantity\": 1\n    }\n  ]\n}"
             }
           },
           "event": [
@@ -706,7 +742,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('404 Not Found', () => pm.response.to.have.status(404));",
-                  "pm.test(\"Message: 'Product not found: no product with id 99999'\", () => pm.expect(pm.response.json().message).to.include(\"Product not found: no product with id 99999\"));"
+                  "pm.test(\"Message: 'Product not found: no product with id 00000000-0000-4000-8000-000000000000'\", () => pm.expect(pm.response.json().message).to.include(\"Product not found: no product with id 00000000-0000-4000-8000-000000000000\"));"
                 ]
               }
             }
@@ -725,7 +761,7 @@
             "url": "{{baseUrl}}/commands",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"userId\": 1,\n  \"lines\": [\n    {\n      \"productId\": 4,\n      \"quantity\": 1\n    }\n  ]\n}"
+              "raw": "{\n  \"userId\": \"{{aliceUserId}}\",\n  \"lines\": [\n    {\n      \"productId\": \"{{dellId}}\",\n      \"quantity\": 1\n    }\n  ]\n}"
             }
           },
           "event": [
@@ -754,7 +790,7 @@
             "url": "{{baseUrl}}/commands",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"userId\": 1,\n  \"lines\": [\n    {\n      \"productId\": 2,\n      \"quantity\": 99\n    }\n  ]\n}"
+              "raw": "{\n  \"userId\": \"{{aliceUserId}}\",\n  \"lines\": [\n    {\n      \"productId\": \"{{galaxyId}}\",\n      \"quantity\": 99\n    }\n  ]\n}"
             }
           },
           "event": [
@@ -764,7 +800,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('409 Conflict', () => pm.response.to.have.status(409));",
-                  "pm.test('Message: insufficient stock', () => pm.expect(pm.response.json().message).to.include('Insufficient stock for product 2'));"
+                  "pm.test('Message: insufficient stock', () => pm.expect(pm.response.json().message).to.include('Insufficient stock for product 33333333-0000-4000-8000-000000000002'));"
                 ]
               }
             }
@@ -783,7 +819,7 @@
             "url": "{{baseUrl}}/commands",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"userId\": 1,\n  \"lines\": [\n    {\n      \"productId\": 5,\n      \"quantity\": 1\n    }\n  ]\n}"
+              "raw": "{\n  \"userId\": \"{{aliceUserId}}\",\n  \"lines\": [\n    {\n      \"productId\": \"{{pixelId}}\",\n      \"quantity\": 1\n    }\n  ]\n}"
             }
           },
           "event": [
@@ -812,7 +848,7 @@
             "url": "{{baseUrl}}/commands",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"userId\": 1,\n  \"lines\": [\n    {\n      \"productId\": 1,\n      \"quantity\": 1\n    },\n    {\n      \"productId\": 5,\n      \"quantity\": 1\n    }\n  ]\n}"
+              "raw": "{\n  \"userId\": \"{{aliceUserId}}\",\n  \"lines\": [\n    {\n      \"productId\": \"{{iphoneId}}\",\n      \"quantity\": 1\n    },\n    {\n      \"productId\": \"{{pixelId}}\",\n      \"quantity\": 1\n    }\n  ]\n}"
             }
           },
           "event": [
@@ -841,7 +877,7 @@
             "url": "{{baseUrl}}/commands",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"userId\": 1,\n  \"lines\": [\n    {\n      \"productId\": 1,\n      \"quantity\": 1\n    }\n  ]\n}"
+              "raw": "{\n  \"userId\": \"{{aliceUserId}}\",\n  \"lines\": [\n    {\n      \"productId\": \"{{iphoneId}}\",\n      \"quantity\": 1\n    }\n  ]\n}"
             },
             "auth": {
               "type": "bearer",
@@ -880,7 +916,7 @@
             "url": "{{baseUrl}}/commands",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"userId\": 1,\n  \"lines\": [\n    {\n      \"productId\": 5,\n      \"quantity\": 2\n    }\n  ]\n}"
+              "raw": "{\n  \"userId\": \"{{aliceUserId}}\",\n  \"lines\": [\n    {\n      \"productId\": \"{{pixelId}}\",\n      \"quantity\": 2\n    }\n  ]\n}"
             },
             "auth": {
               "type": "bearer",
@@ -901,7 +937,7 @@
                 "exec": [
                   "pm.test('201 Created', () => pm.response.to.have.status(201));",
                   "const body = pm.response.json();",
-                  "pm.test('Seller is Charlie (merchant 2)', () => pm.expect(body.merchantId).to.eql(2));",
+                  "pm.test('Seller is Charlie ', () => pm.expect(body.merchantId).to.eql(pm.collectionVariables.get('charlieMerchantId')));",
                   "pm.test('Total = 2 x 799.99', () => pm.expect(Number(body.total)).to.be.closeTo(1599.98, 0.001));"
                 ]
               }
@@ -921,7 +957,7 @@
             "url": "{{baseUrl}}/commands",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"userId\": 1,\n  \"lines\": [\n    {\n      \"productId\": 1,\n      \"quantity\": 1\n    }\n  ]\n}"
+              "raw": "{\n  \"userId\": \"{{aliceUserId}}\",\n  \"lines\": [\n    {\n      \"productId\": \"{{iphoneId}}\",\n      \"quantity\": 1\n    }\n  ]\n}"
             },
             "auth": {
               "type": "bearer",
@@ -974,7 +1010,6 @@
                   "  for (let i = 1; i < list.length; i++) {",
                   "    pm.expect(new Date(list[i - 1].createdAt) >= new Date(list[i].createdAt), 'sale ' + list[i - 1].id + ' before ' + list[i].id).to.be.true;",
                   "  }",
-                  "  if (list.length > 1) pm.expect(list[0].id).to.be.above(list[list.length - 1].id);",
                   "});"
                 ]
               }
@@ -1017,7 +1052,7 @@
           "name": "Error: unknown sale",
           "request": {
             "method": "GET",
-            "url": "{{baseUrl}}/commands/99999"
+            "url": "{{baseUrl}}/commands/{{unknownId}}"
           },
           "event": [
             {
@@ -1026,7 +1061,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('404 Not Found', () => pm.response.to.have.status(404));",
-                  "pm.test(\"Message: 'Command not found: no sale with id 99999'\", () => pm.expect(pm.response.json().message).to.include(\"Command not found: no sale with id 99999\"));"
+                  "pm.test(\"Message: 'Command not found: no sale with id 00000000-0000-4000-8000-000000000000'\", () => pm.expect(pm.response.json().message).to.include(\"Command not found: no sale with id 00000000-0000-4000-8000-000000000000\"));"
                 ]
               }
             }
@@ -1144,7 +1179,7 @@
             "url": "{{baseUrl}}/commands",
             "body": {
               "mode": "raw",
-              "raw": "{ \"userId\": 1, \"lines\": [ "
+              "raw": "{ \"userId\": \"{{aliceUserId}}\", \"lines\": [ "
             }
           },
           "event": [
@@ -1173,7 +1208,7 @@
             "url": "{{baseUrl}}/commands",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"userId\": 1,\n  \"lines\": [\n    {\n      \"productId\": 1,\n      \"quantity\": \"two\"\n    }\n  ]\n}"
+              "raw": "{\n  \"userId\": \"{{aliceUserId}}\",\n  \"lines\": [\n    {\n      \"productId\": \"{{iphoneId}}\",\n      \"quantity\": \"two\"\n    }\n  ]\n}"
             }
           },
           "event": [
@@ -1190,7 +1225,7 @@
           ]
         },
         {
-          "name": "Error: sale id is not a number",
+          "name": "Error: sale id is not a valid UUID",
           "request": {
             "method": "GET",
             "header": [],
@@ -1222,7 +1257,7 @@
             "url": "{{baseUrl}}/commands",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"userId\": 99999,\n  \"lines\": [\n    {\n      \"productId\": 1,\n      \"quantity\": 1\n    }\n  ]\n}"
+              "raw": "{\n  \"userId\": \"{{unknownId}}\",\n  \"lines\": [\n    {\n      \"productId\": \"{{iphoneId}}\",\n      \"quantity\": 1\n    }\n  ]\n}"
             }
           },
           "event": [
@@ -1232,7 +1267,7 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test('404 Not Found', () => pm.response.to.have.status(404));",
-                  "pm.test(\"Message: 'Customer not found: no user with id 99999'\", () => pm.expect(pm.response.json().message).to.include(\"Customer not found: no user with id 99999\"));"
+                  "pm.test(\"Message: 'Customer not found: no user with id 00000000-0000-4000-8000-000000000000'\", () => pm.expect(pm.response.json().message).to.include(\"Customer not found: no user with id 00000000-0000-4000-8000-000000000000\"));"
                 ]
               }
             }

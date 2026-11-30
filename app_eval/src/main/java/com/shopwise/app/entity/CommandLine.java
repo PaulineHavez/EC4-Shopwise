@@ -1,6 +1,7 @@
 package com.shopwise.app.entity;
 
 import java.math.BigDecimal;
+import java.util.UUID;
 
 import jakarta.persistence.*;
 
@@ -9,8 +10,8 @@ import jakarta.persistence.*;
 public class CommandLine {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    @GeneratedValue(strategy = GenerationType.UUID)
+    private UUID id;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "command_id", nullable = false)
@@ -29,7 +30,7 @@ public class CommandLine {
     public CommandLine() {
     }
 
-    public CommandLine(Long id, Command command, Product product, Integer quantity, BigDecimal productPrice) {
+    public CommandLine(UUID id, Command command, Product product, Integer quantity, BigDecimal productPrice) {
         this.id = id;
         this.command = command;
         this.product = product;
@@ -37,11 +38,11 @@ public class CommandLine {
         this.productPrice = productPrice;
     }
 
-    public Long getId() {
+    public UUID getId() {
         return id;
     }
 
-    public void setId(Long id) {
+    public void setId(UUID id) {
         this.id = id;
     }
 

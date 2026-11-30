@@ -1,6 +1,7 @@
 package com.shopwise.app.service;
 
 import java.util.List;
+import java.util.UUID;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -48,12 +49,12 @@ public class StockServiceImpl implements StockService {
         Stock stock = stockMapper.toEntity(request);
         stock.setProduct(product);
 
-        Stock saved = stockRepository.save(stock);
+        Stock saved = stockRepository.saveAndFlush(stock); // flush so the timestamps are set in the response
         return stockMapper.toResponse(saved);
     }
 
     @Override
-    public StockResponse getById(Long id) {
+    public StockResponse getById(UUID id) {
         Stock stock = stockRepository.findById(id)
                 .orElseThrow(() -> new NotFoundException("Stock not found"));
         return stockMapper.toResponse(stock);
@@ -66,16 +67,16 @@ public class StockServiceImpl implements StockService {
     }
 
     @Override
-    public StockResponse update(Long id, UpdateStockRequest request) {
+    public StockResponse update(UUID id, UpdateStockRequest request) {
         Stock stock = stockRepository.findById(id)
                 .orElseThrow(() -> new NotFoundException("Stock not found"));
         stockMapper.updateEntity(request, stock);
-        Stock updated = stockRepository.save(stock);
+        Stock updated = stockRepository.saveAndFlush(stock); // flush so the timestamps are set in the response
         return stockMapper.toResponse(updated);
     }
 
     @Override
-    public void delete(Long id) {
+    public void delete(UUID id) {
         if (!stockRepository.existsById(id)) {
             throw new NotFoundException("Stock not found");
         }

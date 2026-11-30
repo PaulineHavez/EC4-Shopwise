@@ -1,11 +1,12 @@
 package com.shopwise.app.dto.response;
 
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 public class StockResponse {
 
-	private Long id;
-	private Long productId;
+	private UUID id;
+	private UUID productId;
 	private Integer quantity;
 	private Integer alertThreshold;
 	private LocalDateTime updatedAt;
@@ -13,19 +14,19 @@ public class StockResponse {
 	public StockResponse() {
 	}
 
-	public Long getId() {
+	public UUID getId() {
 		return id;
 	}
 
-	public void setId(Long id) {
+	public void setId(UUID id) {
 		this.id = id;
 	}
 
-	public Long getProductId() {
+	public UUID getProductId() {
 		return productId;
 	}
 
-	public void setProductId(Long productId) {
+	public void setProductId(UUID productId) {
 		this.productId = productId;
 	}
 

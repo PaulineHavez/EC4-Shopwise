@@ -1,12 +1,14 @@
 package com.shopwise.app.dto.request;
 
+import java.util.UUID;
+
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 
 public class CreateCommandLineItem {
 
 	@NotNull(message = "productId is required")
-	private Long productId;
+	private UUID productId;
 
 	@NotNull(message = "quantity is required")
 	@Positive(message = "quantity must be greater than 0")
@@ -15,11 +17,11 @@ public class CreateCommandLineItem {
 	public CreateCommandLineItem() {
 	}
 
-	public Long getProductId() {
+	public UUID getProductId() {
 		return productId;
 	}
 
-	public void setProductId(Long productId) {
+	public void setProductId(UUID productId) {
 		this.productId = productId;
 	}
 

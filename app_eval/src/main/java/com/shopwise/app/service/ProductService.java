@@ -1,6 +1,7 @@
 package com.shopwise.app.service;
 
 import java.util.List;
+import java.util.UUID;
 
 import com.shopwise.app.dto.request.CreateProductRequest;
 import com.shopwise.app.dto.request.UpdateProductRequest;
@@ -10,11 +11,11 @@ public interface ProductService {
 	
     public ProductResponse create(CreateProductRequest request, String merchantEmail);
 
-    public ProductResponse getById(Long id);
+    public ProductResponse getById(UUID id);
 
 	public List<ProductResponse> getAll();
     
-    public ProductResponse update(Long id, UpdateProductRequest request);
+    public ProductResponse update(UUID id, UpdateProductRequest request);
 
-    public void delete(Long id);
+    public void delete(UUID id);
 }

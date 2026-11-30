@@ -1,6 +1,7 @@
 package com.shopwise.app.service;
 
 import java.util.List;
+import java.util.UUID;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -51,11 +52,11 @@ public class ProductServiceImpl implements ProductService {
         stock.setQuantity(request.getStock());
         product.setStock(stock);
 
-        Product saved = productRepository.save(product);
+        Product saved = productRepository.saveAndFlush(product); // flush so the timestamps are set in the response
         return productMapper.toResponse(saved);
     }
 
-    public ProductResponse getById(Long id) {
+    public ProductResponse getById(UUID id) {
         Product product = productRepository.findById(id)
             .orElseThrow(() -> new NotFoundException("Product not found: no product with id " + id));
         return productMapper.toResponse(product);
@@ -66,17 +67,17 @@ public class ProductServiceImpl implements ProductService {
 	    return productMapper.toResponseList(products);
 	}
 
-    public ProductResponse update(Long id, UpdateProductRequest request) {
+    public ProductResponse update(UUID id, UpdateProductRequest request) {
         Product product = productRepository.findById(id)
             .orElseThrow(() -> new NotFoundException("Product not found: no product with id " + id));
 
         productMapper.updateEntity(request, product);
 
-        Product updated = productRepository.save(product);
+        Product updated = productRepository.saveAndFlush(product); // flush so the timestamps are set in the response
         return productMapper.toResponse(updated);
     }
 
-    public void delete(Long id) {
+    public void delete(UUID id) {
         if (!productRepository.existsById(id)) {
             throw new NotFoundException("Product not found: no product with id " + id);
         }

@@ -2,37 +2,38 @@ package com.shopwise.app.dto.response;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 import com.shopwise.app.entity.Product;
 
 public class ProductResponse {
 
-	private Long id;
+	private UUID id;
 	private String name;
 	private String description;
 	private BigDecimal price;
 	private Product.Status status;
 	private LocalDateTime createdAt;
 	private LocalDateTime updatedAt;
-	private Long merchantId;
+	private UUID merchantId;
 	private Integer stock;
 
-	public Long getMerchantId() {
+	public UUID getMerchantId() {
 		return merchantId;
 	}
 
-	public void setMerchantId(Long merchantId) {
+	public void setMerchantId(UUID merchantId) {
 		this.merchantId = merchantId;
 	}
 
 	public ProductResponse() {
 	}
 	
-	public Long getId() {
+	public UUID getId() {
 		return id;
 	}
 
-	public void setId(Long id) {
+	public void setId(UUID id) {
 		this.id = id;
 	}
 

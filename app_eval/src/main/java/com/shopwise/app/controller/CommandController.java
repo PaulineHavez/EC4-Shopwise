@@ -1,6 +1,7 @@
 package com.shopwise.app.controller;
 
 import java.util.List;
+import java.util.UUID;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -41,7 +42,7 @@ public class CommandController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<CommandResponse> getById(@PathVariable Long id) {
+    public ResponseEntity<CommandResponse> getById(@PathVariable UUID id) {
         CommandResponse response = commandService.getById(id);
         return ResponseEntity.ok(response);
     }
@@ -54,7 +55,7 @@ public class CommandController {
 
     @PreAuthorize("hasRole('MERCHANT')")
     @PutMapping("/{id}")
-    public ResponseEntity<CommandResponse> update(@PathVariable Long id,
+    public ResponseEntity<CommandResponse> update(@PathVariable UUID id,
             @Valid @RequestBody UpdateCommandRequest request) {
         CommandResponse response = commandService.update(id, request);
         return ResponseEntity.ok(response);
@@ -62,7 +63,7 @@ public class CommandController {
 
     @PreAuthorize("hasRole('MERCHANT')")
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> delete(@PathVariable Long id) {
+    public ResponseEntity<Void> delete(@PathVariable UUID id) {
         commandService.delete(id);
         return ResponseEntity.noContent().build();
     }
