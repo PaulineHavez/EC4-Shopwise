@@ -4,6 +4,7 @@ import java.util.List;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -30,6 +31,7 @@ public class CommandController {
         this.commandService = commandService;
     }
 
+    @PreAuthorize("hasRole('MERCHANT')")
     @PostMapping
     public ResponseEntity<CommandResponse> create(@Valid @RequestBody CreateCommandRequest request) {
         CommandResponse response = commandService.create(request);
@@ -48,6 +50,7 @@ public class CommandController {
         return ResponseEntity.ok(commands);
     }
 
+    @PreAuthorize("hasRole('MERCHANT')")
     @PutMapping("/{id}")
     public ResponseEntity<CommandResponse> update(@PathVariable Long id,
             @Valid @RequestBody UpdateCommandRequest request) {
@@ -55,6 +58,7 @@ public class CommandController {
         return ResponseEntity.ok(response);
     }
 
+    @PreAuthorize("hasRole('MERCHANT')")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable Long id) {
         commandService.delete(id);

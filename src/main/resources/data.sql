@@ -1,7 +1,7 @@
 -- 1. L'utilisateur (id généré, ex: 1)
 INSERT INTO USERS (name, last_name, email, phone, password, role, earned_points, created_at, updated_at)
 VALUES ('Alice', 'Dupont', 'alice@example.com', '0600000000',
-        '$2a$10$...',   -- mot de passe haché (BCrypt), jamais en clair
+        '$2a$10$wEVIVDzQmymz6U6fGOjVnuIr97hI013WxnXGH5yZh2ujaOMfEaT1e',   -- BCrypt hash of 'Password123!' (dev only)
         'MERCHANT', 0, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP);
 
 -- 2. The merchant, related to the user

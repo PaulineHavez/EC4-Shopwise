@@ -9,6 +9,7 @@ import com.shopwise.app.exception.NotFoundException;
 import com.shopwise.app.mapper.UserMapper;
 import com.shopwise.app.repository.UserRepository;
 import jakarta.transaction.Transactional;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -19,15 +20,18 @@ public class UserServiceImpl implements UserService {
 
     private final UserRepository userRepository;
     private final UserMapper userMapper;
+    private final PasswordEncoder passwordEncoder;
 
-    public UserServiceImpl (UserRepository userRepository, UserMapper userMapper){
+    public UserServiceImpl (UserRepository userRepository, UserMapper userMapper, PasswordEncoder passwordEncoder){
         this.userMapper = userMapper;
         this.userRepository = userRepository;
+        this.passwordEncoder = passwordEncoder;
     }
 
     @Override
     public UserResponse create(CreateUserRequest request) {
         User user = userMapper.toEntity(request);
+        user.setPassword(passwordEncoder.encode(request.getPassword())); // never store plain text
         User saved = userRepository.save(user);
         return userMapper.toResponse(saved);
     }
@@ -36,7 +40,7 @@ public class UserServiceImpl implements UserService {
     public UserResponse getById(Long id) {
         User user = userRepository.findById(id)
         .orElseThrow(()-> new NotFoundException("User not found"));
-        return null;
+        return userMapper.toResponse(user);
     }
 
     @Override
@@ -57,9 +61,9 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public void delete(Long id) {
-    User user = userRepository.findById(id)
-            .orElseThrow(()-> new NotFoundException("User not found"));
-    userRepository.deleteById(id);
-
+        User user = userRepository.findById(id)
+                .orElseThrow(() -> new NotFoundException("User not found"));
+        userRepository.deleteById(id);
     }
+
 }

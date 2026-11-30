@@ -1,14 +1,207 @@
 {
   "info": {
     "name": "Shopwise - Sales (US1, US2, US3)",
-    "description": "Tests for the sales user stories. Start the app (port 8080), then Run collection. Data comes from data.sql (user 1, merchant 1, products 1 = 999.99 and 2 = 899.99).",
+    "description": "Tests for auth and the sales user stories. Start the app (port 8080), then Run collection. The Auth folder logs in as Alice (merchant, password Password123!) and stores the token used by every other request. Data comes from data.sql (user 1, merchant 1, products 1 = 999.99 and 2 = 899.99).",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
-    { "key": "baseUrl", "value": "http://localhost:8080/api" },
-    { "key": "commandId", "value": "" }
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080/api"
+    },
+    {
+      "key": "commandId",
+      "value": ""
+    },
+    {
+      "key": "token",
+      "value": ""
+    }
   ],
   "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Login as merchant (Alice)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"alice@example.com\",\n  \"password\": \"Password123!\"\n}"
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('Bearer token returned', () => {",
+                  "  pm.expect(body.accessToken).to.be.a('string').and.not.empty;",
+                  "  pm.expect(body.tokenType).to.eql('Bearer');",
+                  "});",
+                  "pm.collectionVariables.set('token', body.accessToken);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Error: wrong password",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"alice@example.com\",\n  \"password\": \"wrong-password\"\n}"
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('401 Unauthorized', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Register a customer",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Bob\",\n  \"lastName\": \"Martin\",\n  \"email\": \"bob@example.com\",\n  \"password\": \"Password123!\"\n}"
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201 Created', () => pm.response.to.have.status(201));",
+                  "const body = pm.response.json();",
+                  "pm.test('Role is CUSTOMER, no password returned', () => {",
+                  "  pm.expect(body.role).to.eql('CUSTOMER');",
+                  "  pm.expect(body).to.not.have.property('password');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Error: email already used",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Bob\",\n  \"lastName\": \"Martin\",\n  \"email\": \"bob@example.com\",\n  \"password\": \"Password123!\"\n}"
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('409 Conflict', () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Current user (me)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/auth/me"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Logged in as Alice (MERCHANT)', () => {",
+                  "  pm.expect(pm.response.json().email).to.eql('alice@example.com');",
+                  "  pm.expect(pm.response.json().role).to.eql('MERCHANT');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Error: sales without token",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/commands",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('401 Unauthorized', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
     {
       "name": "US1 - Record a sale",
       "item": [
@@ -16,96 +209,155 @@
           "name": "Create a sale with several products",
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "url": "{{baseUrl}}/commands",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"userId\": 1,\n  \"merchantId\": 1,\n  \"lines\": [\n    { \"productId\": 1, \"quantity\": 2 },\n    { \"productId\": 2, \"quantity\": 1 }\n  ]\n}"
             }
           },
-          "event": [{
-            "listen": "test",
-            "script": { "type": "text/javascript", "exec": [
-              "pm.test('201 Created', () => pm.response.to.have.status(201));",
-              "const body = pm.response.json();",
-              "pm.test('The sale contains several products', () => pm.expect(body.lines).to.have.lengthOf(2));",
-              "pm.test('The unit price comes from the database', () => {",
-              "  const l1 = body.lines.find(l => l.productId === 1);",
-              "  pm.expect(Number(l1.productPrice)).to.eql(999.99);",
-              "  pm.expect(l1.quantity).to.eql(2);",
-              "});",
-              "pm.test('The total is calculated automatically (2 x 999.99 + 1 x 899.99)', () => {",
-              "  pm.expect(Number(body.total)).to.be.closeTo(2899.97, 0.001);",
-              "});",
-              "pm.collectionVariables.set('commandId', body.id);"
-            ]}
-          }]
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201 Created', () => pm.response.to.have.status(201));",
+                  "const body = pm.response.json();",
+                  "pm.test('The sale contains several products', () => pm.expect(body.lines).to.have.lengthOf(2));",
+                  "pm.test('The unit price comes from the database', () => {",
+                  "  const l1 = body.lines.find(l => l.productId === 1);",
+                  "  pm.expect(Number(l1.productPrice)).to.eql(999.99);",
+                  "  pm.expect(l1.quantity).to.eql(2);",
+                  "});",
+                  "pm.test('The total is calculated automatically (2 x 999.99 + 1 x 899.99)', () => {",
+                  "  pm.expect(Number(body.total)).to.be.closeTo(2899.97, 0.001);",
+                  "});",
+                  "pm.collectionVariables.set('commandId', body.id);"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Create a 2nd sale (for sorting)",
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "url": "{{baseUrl}}/commands",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"userId\": 1,\n  \"merchantId\": 1,\n  \"lines\": [\n    { \"productId\": 3, \"quantity\": 1 }\n  ]\n}"
             }
           },
-          "event": [{
-            "listen": "test",
-            "script": { "type": "text/javascript", "exec": [
-              "pm.test('201 Created', () => pm.response.to.have.status(201));",
-              "pm.test('Total = 2499.99', () => pm.expect(Number(pm.response.json().total)).to.be.closeTo(2499.99, 0.001));"
-            ]}
-          }]
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201 Created', () => pm.response.to.have.status(201));",
+                  "pm.test('Total = 2499.99', () => pm.expect(Number(pm.response.json().total)).to.be.closeTo(2499.99, 0.001));"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Error: sale without lines",
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "url": "{{baseUrl}}/commands",
-            "body": { "mode": "raw", "raw": "{\n  \"userId\": 1,\n  \"merchantId\": 1,\n  \"lines\": []\n}" }
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": 1,\n  \"merchantId\": 1,\n  \"lines\": []\n}"
+            }
           },
-          "event": [{
-            "listen": "test",
-            "script": { "type": "text/javascript", "exec": [
-              "pm.test('400 Bad Request', () => pm.response.to.have.status(400));",
-              "pm.test('Error on the lines field', () => pm.expect(pm.response.json()).to.have.property('lines'));"
-            ]}
-          }]
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('400 Bad Request', () => pm.response.to.have.status(400));",
+                  "pm.test('Error on the lines field', () => pm.expect(pm.response.json()).to.have.property('lines'));"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Error: negative quantity",
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "url": "{{baseUrl}}/commands",
-            "body": { "mode": "raw", "raw": "{\n  \"userId\": 1,\n  \"merchantId\": 1,\n  \"lines\": [ { \"productId\": 1, \"quantity\": -1 } ]\n}" }
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": 1,\n  \"merchantId\": 1,\n  \"lines\": [ { \"productId\": 1, \"quantity\": -1 } ]\n}"
+            }
           },
-          "event": [{
-            "listen": "test",
-            "script": { "type": "text/javascript", "exec": [
-              "pm.test('400 Bad Request', () => pm.response.to.have.status(400));"
-            ]}
-          }]
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('400 Bad Request', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Error: unknown product",
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "url": "{{baseUrl}}/commands",
-            "body": { "mode": "raw", "raw": "{\n  \"userId\": 1,\n  \"merchantId\": 1,\n  \"lines\": [ { \"productId\": 99999, \"quantity\": 1 } ]\n}" }
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"userId\": 1,\n  \"merchantId\": 1,\n  \"lines\": [ { \"productId\": 99999, \"quantity\": 1 } ]\n}"
+            }
           },
-          "event": [{
-            "listen": "test",
-            "script": { "type": "text/javascript", "exec": [
-              "pm.test('404 Not Found', () => pm.response.to.have.status(404));",
-              "pm.test('Clear error message', () => pm.expect(pm.response.text()).to.include('Product not found'));"
-            ]}
-          }]
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('404 Not Found', () => pm.response.to.have.status(404));",
+                  "pm.test('Clear error message', () => pm.expect(pm.response.text()).to.include('Product not found'));"
+                ]
+              }
+            }
+          ]
         }
       ]
     },
@@ -114,24 +366,32 @@
       "item": [
         {
           "name": "List all sales",
-          "request": { "method": "GET", "url": "{{baseUrl}}/commands" },
-          "event": [{
-            "listen": "test",
-            "script": { "type": "text/javascript", "exec": [
-              "pm.test('200 OK', () => pm.response.to.have.status(200));",
-              "const list = pm.response.json();",
-              "pm.test('Returns a non-empty list', () => pm.expect(list).to.be.an('array').that.is.not.empty);",
-              "pm.test('Main information is present', () => {",
-              "  list.forEach(c => pm.expect(c).to.include.all.keys('id', 'createdAt', 'total', 'userId', 'merchantId'));",
-              "});",
-              "pm.test('Sorted by date, most recent first', () => {",
-              "  for (let i = 1; i < list.length; i++) {",
-              "    pm.expect(new Date(list[i - 1].createdAt) >= new Date(list[i].createdAt), 'sale ' + list[i - 1].id + ' before ' + list[i].id).to.be.true;",
-              "  }",
-              "  if (list.length > 1) pm.expect(list[0].id).to.be.above(list[list.length - 1].id);",
-              "});"
-            ]}
-          }]
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/commands"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "const list = pm.response.json();",
+                  "pm.test('Returns a non-empty list', () => pm.expect(list).to.be.an('array').that.is.not.empty);",
+                  "pm.test('Main information is present', () => {",
+                  "  list.forEach(c => pm.expect(c).to.include.all.keys('id', 'createdAt', 'total', 'userId', 'merchantId'));",
+                  "});",
+                  "pm.test('Sorted by date, most recent first', () => {",
+                  "  for (let i = 1; i < list.length; i++) {",
+                  "    pm.expect(new Date(list[i - 1].createdAt) >= new Date(list[i].createdAt), 'sale ' + list[i - 1].id + ' before ' + list[i].id).to.be.true;",
+                  "  }",
+                  "  if (list.length > 1) pm.expect(list[0].id).to.be.above(list[list.length - 1].id);",
+                  "});"
+                ]
+              }
+            }
+          ]
         }
       ]
     },
@@ -140,35 +400,61 @@
       "item": [
         {
           "name": "Get an existing sale",
-          "request": { "method": "GET", "url": "{{baseUrl}}/commands/{{commandId}}" },
-          "event": [{
-            "listen": "test",
-            "script": { "type": "text/javascript", "exec": [
-              "pm.test('200 OK', () => pm.response.to.have.status(200));",
-              "const body = pm.response.json();",
-              "pm.test('Lines with product, quantity and unit price', () => {",
-              "  pm.expect(body.lines).to.have.lengthOf(2);",
-              "  body.lines.forEach(l => pm.expect(l).to.include.all.keys('productId', 'quantity', 'productPrice'));",
-              "});",
-              "pm.test('Total is present and matches the lines', () => {",
-              "  const sum = body.lines.reduce((s, l) => s + l.quantity * Number(l.productPrice), 0);",
-              "  pm.expect(Number(body.total)).to.be.closeTo(sum, 0.001);",
-              "});"
-            ]}
-          }]
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/commands/{{commandId}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200 OK', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('Lines with product, quantity and unit price', () => {",
+                  "  pm.expect(body.lines).to.have.lengthOf(2);",
+                  "  body.lines.forEach(l => pm.expect(l).to.include.all.keys('productId', 'quantity', 'productPrice'));",
+                  "});",
+                  "pm.test('Total is present and matches the lines', () => {",
+                  "  const sum = body.lines.reduce((s, l) => s + l.quantity * Number(l.productPrice), 0);",
+                  "  pm.expect(Number(body.total)).to.be.closeTo(sum, 0.001);",
+                  "});"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Error: unknown sale",
-          "request": { "method": "GET", "url": "{{baseUrl}}/commands/99999" },
-          "event": [{
-            "listen": "test",
-            "script": { "type": "text/javascript", "exec": [
-              "pm.test('404 Not Found', () => pm.response.to.have.status(404));",
-              "pm.test('Clear error message', () => pm.expect(pm.response.text()).to.include('Command not found'));"
-            ]}
-          }]
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/commands/99999"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('404 Not Found', () => pm.response.to.have.status(404));",
+                  "pm.test('Clear error message', () => pm.expect(pm.response.text()).to.include('Command not found'));"
+                ]
+              }
+            }
+          ]
         }
       ]
     }
-  ]
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  }
 }

@@ -4,6 +4,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.web.server.ResponseStatusException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
@@ -33,6 +35,20 @@ public class CustomExceptionHandler {
             errors.put(fieldName, message);
         });
         return ResponseEntity.badRequest().body(errors);
+    }
+
+    /** Keeps the status chosen in the code (401 invalid credentials, 409 email already used...). */
+    @ExceptionHandler(ResponseStatusException.class)
+    public ResponseEntity<String> handleResponseStatus(ResponseStatusException ex) {
+        return ResponseEntity.status(ex.getStatusCode())
+                             .body(ex.getReason());
+    }
+
+    /** @PreAuthorize refused: the user is logged in but does not have the required role. */
+    @ExceptionHandler(AccessDeniedException.class)
+    public ResponseEntity<String> handleAccessDenied(AccessDeniedException ex) {
+        return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                             .body("Access denied");
     }
 
     @ExceptionHandler(Exception.class)
