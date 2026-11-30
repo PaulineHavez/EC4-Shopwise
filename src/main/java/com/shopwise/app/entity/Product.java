@@ -2,16 +2,12 @@ package com.shopwise.app.entity;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
+import jakarta.persistence.*;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
-
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
 
 @Entity
 @Table(name = "PRODUCTS")
@@ -35,6 +31,16 @@ public class Product {
 
     @UpdateTimestamp
     private LocalDateTime updatedAt;
+
+	@ManyToOne(fetch = FetchType.LAZY)
+	@JoinColumn(name="merchant_id", nullable = false)
+	private Merchant merchant;
+
+	@OneToMany(mappedBy = "product", cascade = CascadeType.ALL, orphanRemoval = true)
+	private List<Stock> stocks = new ArrayList<>();
+
+	@OneToMany(mappedBy = "product")
+	private List<CommandLine> lines = new ArrayList<>();
 
 	public Long getId() {
 		return id;
@@ -100,7 +106,7 @@ public class Product {
 	@Override
 	public String toString() {
 		return "Product [id=" + id + ", name=" + name + ", description=" + description + ", price=" + price
-				+ ", createdAt=" + createdAt + ", updatedAt=" + updatedAt + "]";
+				+ ", createdAt=" + createdAt + ", updatedAt=" + updatedAt + ", merchant=" + merchant +"]";
 	}
    
 }

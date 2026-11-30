@@ -1,5 +1,16 @@
-INSERT INTO PRODUCTS (name, description, price, created_at, updated_at) VALUES
-('iPhone 15', 'Latest Apple smartphone', 999.99, CURRENT_TIMESTAMP(), CURRENT_TIMESTAMP()),
-('Samsung Galaxy S24', 'Latest Samsung smartphone', 899.99, CURRENT_TIMESTAMP(), CURRENT_TIMESTAMP()),
-('MacBook Pro 16"', 'Apple laptop', 2499.99, CURRENT_TIMESTAMP(), CURRENT_TIMESTAMP()),
-('Dell XPS 13', 'Dell ultrabook', 1299.99, CURRENT_TIMESTAMP(), CURRENT_TIMESTAMP());
+-- 1. L'utilisateur (id généré, ex: 1)
+INSERT INTO USERS (name, last_name, email, phone, password, role, earned_points, created_at, updated_at)
+VALUES ('Alice', 'Dupont', 'alice@example.com', '0600000000',
+        '$2a$10$...',   -- mot de passe haché (BCrypt), jamais en clair
+        'MERCHANT', 0, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP);
+
+-- 2. Le marchand, lié à cet utilisateur
+INSERT INTO MERCHANTS (headquarters_adress, siret_number, user_id)
+VALUES ('12 rue de Paris', '12345678900012', 1);
+
+-- 3. Les produits, liés au marchand
+INSERT INTO PRODUCTS (name, description, price, merchant_id, created_at, updated_at) VALUES
+                                                                                         ('iPhone 15',          'Latest Apple smartphone', 999.99,  1, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                                                                                         ('Samsung Galaxy S24', 'Latest Samsung smartphone', 899.99, 1, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                                                                                         ('MacBook Pro 16"',    'Apple laptop',             2499.99, 1, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+                                                                                         ('Dell XPS 13',        'Dell ultrabook',           1299.99, 1, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP);
