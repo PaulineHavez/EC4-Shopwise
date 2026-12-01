@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
 
 import jakarta.persistence.*;
@@ -134,10 +135,10 @@ public class Product {
 			LocalDateTime createdAt, LocalDateTime updatedAt) {
 		super();
 		this.id = id;
-		this.name = name;
+		this.name = Objects.requireNonNull(name, "Product name is required");
 		this.description = description;
-		this.price = price;
-		this.status = status;
+		this.price = Objects.requireNonNull(price, "Product price is required");
+		this.status = Objects.requireNonNull(status, "Product status is required");
 		this.createdAt = createdAt;
 		this.updatedAt = updatedAt;
 	}

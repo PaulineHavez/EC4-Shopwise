@@ -2,6 +2,7 @@ package com.shopwise.app.entity;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
 
 import jakarta.persistence.*;
@@ -40,8 +41,8 @@ public class Merchant {
         super();
         this.id = id;
         this.siret_number = siret_number;
-        this.headquarters_address = headquarters_address;
-        this.user = user;
+        this.headquarters_address = Objects.requireNonNull(headquarters_address, "Merchant headquarters address is required");
+        this.user = Objects.requireNonNull(user, "Merchant user is required");
     }
 
     public String getHeadquartersAddress() {

@@ -1,6 +1,7 @@
 package com.shopwise.app.entity;
 
 import java.math.BigDecimal;
+import java.util.Objects;
 import java.util.UUID;
 
 import jakarta.persistence.*;
@@ -30,12 +31,13 @@ public class CommandLine {
     public CommandLine() {
     }
 
+    /** The command may be null here: Command.addLine links both sides. */
     public CommandLine(UUID id, Command command, Product product, Integer quantity, BigDecimal productPrice) {
         this.id = id;
         this.command = command;
-        this.product = product;
-        this.quantity = quantity;
-        this.productPrice = productPrice;
+        this.product = Objects.requireNonNull(product, "Command line product is required");
+        this.quantity = Objects.requireNonNull(quantity, "Command line quantity is required");
+        this.productPrice = Objects.requireNonNull(productPrice, "Command line product price is required");
     }
 
     public UUID getId() {

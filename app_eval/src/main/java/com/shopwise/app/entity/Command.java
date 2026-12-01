@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.UUID;
 
 import jakarta.persistence.*;
@@ -40,9 +41,9 @@ public class Command {
     public Command(UUID id, LocalDateTime createdAt, BigDecimal total, User user, Merchant merchant) {
         this.id = id;
         this.createdAt = createdAt;
-        this.total = total;
-        this.user = user;
-        this.merchant = merchant;
+        this.total = Objects.requireNonNull(total, "Command total is required");
+        this.user = Objects.requireNonNull(user, "Command user is required");
+        this.merchant = Objects.requireNonNull(merchant, "Command merchant is required");
     }
 
     public void addLine(CommandLine line) {

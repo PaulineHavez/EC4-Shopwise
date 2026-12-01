@@ -1,61 +1,87 @@
-# Shopwise – Application Spring Boot
+# Shopwise – Spring Boot application
 
-## Analyse du besoin métier
+## Business needs analysis
 
-L'application Shopwise est une application web et mobile qui centralise la gestion des stocks, des ventes, des rendez-vous et de la fidélisation client, tout en restant simple et abordable. Cette plateforme doit notamment proposer les services suivants :
+Shopwise is a web and mobile application that brings together stock management, sales, appointments and customer loyalty, while staying simple and affordable. The platform must provide the following services:
 
-- Gestion des rendez-vous (agenda, notifications)
-- Module de fidélisation (points, promotions)
-- Tableau de bord analytique (ventes, fréquentation)
-- Gestion des stocks (ajout, suivi, alertes)
-- Enregistrement des ventes
-- Recommandations pour les ventes
+- Appointment management (calendar, notifications)
+- Loyalty module (points, promotions)
+- Analytics dashboard (sales, store traffic)
+- Stock management (adding, tracking, alerts)
+- Sales recording
+- Sales recommendations
 
-Côté back-end, l'ensemble de ces fonctionnalités peut se découper en modules :
+On the back-end side, these features can be split into modules:
 
-- Vente
-- Gestion des stocks
-- Gestion des rendez-vous
-- Fidélisation de la clientèle
-- Tableau analytique
-- Service de recommandation
+- Sales
+- Stock management
+- Appointment management
+- Customer loyalty
+- Analytics dashboard
+- Recommendation service
 
-## Architecture : diagramme de composants
+## Architecture: component diagram
 
-À ce stade de la conception, les détails de l'implémentation n'étant pas encore connus, le choix a été fait de représenter les composants avec les liens de dépendance entre eux.
+At this stage of the design, the implementation details are not yet known, so the components are shown with the dependency links between them.
 
-Le diagramme de composants joint au projet (`ComponentsDiagram.png`) représente les différents composants nécessaires à l'implémentation des fonctionnalités back-end et data :
+The component diagram included in the project (`ComponentsDiagram.png`) shows the components needed to implement the back-end and data features:
 
-- **Bloc Database**, avec un composant *Database* : la base de données.
-- **Bloc Python API**, appartenant au bloc back-end : l'API qui met à disposition les recommandations pour les ventes.
-- **Bloc Spring App** : le cœur de l'application back-end. Il comporte les composants suivants :
-  - **Catalog** : composant fictif représentant le catalogue. Il est en réalité déduit des composants *Product* et *Stock*.
-  - **Product** : les produits vendus par les commerçants.
-  - **Stock** : les stocks des produits.
-  - **Command** : les ventes réalisées par les commerçants sur leurs produits.
-  - **Appointment** : les rendez-vous.
-  - **Loyalty** : la fidélisation de la clientèle (points, promotions).
-  - **Access for user** : composant fictif pour l'authentification (connexion) et l'inscription d'un utilisateur.
-  - **Data Analysis** : les analyses des ventes et de la fréquentation.
-  - **Transaction** : le paiement des commandes.
-  - **User** : la gestion des utilisateurs.
+- **Database block**, with a *Database* component: the database.
+- **Python API block**, part of the back-end: the API that provides sales recommendations.
+- **Spring App block**: the core of the back-end application. It contains the following components:
+  - **Catalog**: a virtual component representing the catalog. It is actually derived from the *Product* and *Stock* components.
+  - **Product**: the products sold by the merchants.
+  - **Stock**: the product stocks.
+  - **Command**: the sales made by the merchants on their products.
+  - **Appointment**: the appointments.
+  - **Loyalty**: customer loyalty (points, promotions).
+  - **Access for user**: a virtual component for user authentication (login) and registration.
+  - **Data Analysis**: sales and store traffic analysis.
+  - **Transaction**: order payment.
+  - **User**: user management.
 
-## Choix de sécurité
+## Security choices
 
-- **Identifiants UUID** : toutes les entités ont un id UUID aléatoire au lieu d'un entier auto-incrémenté. On ne peut ni deviner les ressources voisines (`/commands/4` → `/commands/3`), ni déduire le nombre de ventes, de produits ou d'utilisateurs.
-- **Authentification par JWT (OAuth2 Resource Server)** : `POST /api/auth/login` vérifie l'email et le mot de passe, puis renvoie un token JWT signé (HS256, valable 1 h) qui contient le rôle de l'utilisateur. Ce token doit être envoyé dans l'en-tête `Authorization: Bearer <token>`. Spring Security (module OAuth2 Resource Server) en valide la signature et l'expiration à chaque requête. L'API est sans session (stateless).
-- **Mots de passe** : stockés hachés avec BCrypt, jamais en clair.
-- **Gestion des rôles** : `CUSTOMER`, `MERCHANT`, `ADMIN`. L'inscription publique crée toujours un `CUSTOMER`.
-- **Routes protégées** :
+- **UUID identifiers**: every entity has a random UUID id instead of an auto-incremented integer. Neighbouring resources cannot be guessed (`/commands/4` → `/commands/3`), and the number of sales, products or users cannot be inferred.
+- **Complete objects from creation**: the entity constructors (`User`, `Merchant`, `Product`, `Stock`, `Command`, `CommandLine`) reject any missing mandatory attribute (`NOT NULL` column) and throw an explicit error (e.g. `Product price is required`). It is therefore impossible to create an incomplete object from the constructor: invalid data is blocked in the code, before it even reaches the database.
+- **JWT authentication (OAuth2 Resource Server)**: `POST /api/auth/login` checks the email and password, then returns a signed JWT (HS256, valid for 1 hour) that contains the user's role. This token must be sent in the `Authorization: Bearer <token>` header. Spring Security (OAuth2 Resource Server module) checks its signature and expiry on every request. The API is stateless (no session).
+- **Passwords**: stored hashed with BCrypt, never in plain text.
+- **Roles**: `CUSTOMER`, `MERCHANT`, `ADMIN`. Public registration always creates a `CUSTOMER`.
+- **Protected routes**:
 
-  | Route | Accès |
+  | Route | Access |
   |---|---|
   | `POST /api/auth/register`, `POST /api/auth/login` | public |
-  | `GET /api/products/**` (consulter le catalogue) | public |
-  | `POST`, `PUT`, `DELETE /api/products` (ajouter, modifier, supprimer un produit) | `MERCHANT` |
-  | `POST`, `PUT`, `DELETE /api/commands` (enregistrer, modifier, supprimer une vente) | `MERCHANT` |
+  | `GET /api/products/**` (browse the catalog) | public |
+  | `POST`, `PUT`, `DELETE /api/products` (add, update, delete a product) | `MERCHANT` |
+  | `POST`, `PUT`, `DELETE /api/commands` (record, update, delete a sale) | `MERCHANT` |
   | `POST`, `PUT`, `DELETE /api/stocks` | `MERCHANT` |
-  | toutes les autres routes | utilisateur connecté |
+  | all other routes | logged-in user |
 
-- **Règles métier** : un commerçant ne peut vendre que ses propres produits. Le vendeur est toujours déduit du token, jamais lu dans la requête.
-- **Erreurs explicites** : 401 si le token est absent, invalide ou expiré ; 403 si le rôle ne permet pas l'action.
+- **Business rules**: a merchant can only sell their own products. The seller is always taken from the token, never read from the request.
+- **Explicit errors**: 401 if the token is missing, invalid or expired; 403 if the role does not allow the action.
+
+## Running the projects
+
+### app_eval – Spring Boot application (Java 21, Maven)
+
+```bash
+cd app_eval
+mvn spring-boot:run          # starts the API on http://localhost:8080
+mvn test                     # runs the tests
+```
+
+The H2 database is in memory and filled at startup (`data.sql`). H2 console: http://localhost:8080/h2-console (JDBC URL `jdbc:h2:mem:shopwise`, user `sa`, no password).
+
+### RecoService – recommendation service (Python)
+
+```bash
+cd RecoService
+python -m venv .venv
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
+pip install pandas numpy scipy scikit-learn fastapi uvicorn faker
+python scripts/generate_data.py  # generates the data in data/
+uvicorn api:app --reload         # starts the API on http://127.0.0.1:8000 (docs: /docs)
+```
+
+More details in [RecoService/README.md](RecoService/README.md).

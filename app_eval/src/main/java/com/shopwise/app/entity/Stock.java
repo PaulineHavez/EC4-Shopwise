@@ -1,6 +1,7 @@
 package com.shopwise.app.entity;
 
 import java.time.LocalDateTime;
+import java.util.Objects;
 import java.util.UUID;
 
 import jakarta.persistence.*;
@@ -30,11 +31,12 @@ public class Stock {
     public Stock() {
     }
 
+    /** The product may be null here: Product.setStock links both sides. */
     public Stock(UUID id, Product product, Integer quantity, Integer alertThreshold, LocalDateTime updatedAt) {
         this.id = id;
         this.product = product;
-        this.quantity = quantity;
-        this.alertThreshold = alertThreshold;
+        this.quantity = Objects.requireNonNull(quantity, "Stock quantity is required");
+        this.alertThreshold = Objects.requireNonNull(alertThreshold, "Stock alert threshold is required");
         this.updatedAt = updatedAt;
     }
 

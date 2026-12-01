@@ -1,6 +1,7 @@
 package com.shopwise.app.entity;
 
 import java.time.LocalDateTime;
+import java.util.Objects;
 import java.util.UUID;
 
 import jakarta.persistence.*;
@@ -58,13 +59,13 @@ public class User {
     public User(UUID id, String name, String lastName, String email, String phone,
                 String password, Role role, Integer earnedPoints, LocalDateTime createdAt, LocalDateTime updatedAt) {
         this.id = id;
-        this.name = name;
-        this.lastName = lastName;
-        this.email = email;
+        this.name = Objects.requireNonNull(name, "User name is required");
+        this.lastName = Objects.requireNonNull(lastName, "User last name is required");
+        this.email = Objects.requireNonNull(email, "User email is required");
         this.phone = phone;
-        this.password = password;
-        this.role = role;
-        this.earnedPoints = earnedPoints;
+        this.password = Objects.requireNonNull(password, "User password is required");
+        this.role = Objects.requireNonNull(role, "User role is required");
+        this.earnedPoints = Objects.requireNonNull(earnedPoints, "User earned points are required");
         this.createdAt = createdAt;
         this.updatedAt = updatedAt;
     }
