@@ -24,7 +24,7 @@ Côté back-end, l'ensemble de ces fonctionnalités peut se découper en modules
 
 À ce stade de la conception, les détails de l'implémentation n'étant pas encore connus, le choix a été fait de représenter les composants avec les liens de dépendance entre eux.
 
-Le diagramme de composants joint au projet (`ComponentsDiagram.pdf`) représente les différents composants nécessaires à l'implémentation des fonctionnalités back-end et data :
+Le diagramme de composants joint au projet (`ComponentsDiagram.png`) représente les différents composants nécessaires à l'implémentation des fonctionnalités back-end et data :
 
 - **Bloc Database**, avec un composant *Database* : la base de données.
 - **Bloc Python API**, appartenant au bloc back-end : l'API qui met à disposition les recommandations pour les ventes.
